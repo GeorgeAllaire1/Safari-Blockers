@@ -1771,7 +1771,7 @@
     // numerals, so inspect a *separate* bounded age-phrase representation.
     const age=String(input).normalize('NFKD').toLowerCase()
       .replace(/[\u0300-\u036f\u200b-\u200d\ufeff]/g,'')
-      .replace(/[’‘`]/g,"'")
+      .replace(/[â€™â€˜`]/g,"'")
       .replace(/\b1m\b/g,'im')
       .replace(/[^a-z0-9']+/g,' ')
       .replace(/\s+/g,' ').trim();
@@ -2380,45 +2380,45 @@
     devushki:'girls',zhenshchiny:'women',zhenshchina:'woman',
     seksualnye:'sexy',seksualni:'sexy',krasivye:'beautiful',
     // Russian / Ukrainian
-    'девушки':'girls','девушка':'girl','девочки':'girls','девочка':'girl',
-    'женщины':'women','женщина':'woman','модели':'models','модель':'model',
-    'украинские':'ukrainian','украинская':'ukrainian',
-    'русские':'russian','русская':'russian',
-    'сексуальные':'sexy','сексуальная':'sexy','горячие':'hot',
-    'купальники':'swimsuits','купальник':'swimsuit',
-    'научная':'scientific','научные':'scientific','экономическая':'economic','финансовая':'financial','наукова':'scientific','наукові':'scientific','фінансова':'financial','микро':'micro','бикини':'bikini','инстаграм':'instagram','тикток':'tiktok',
-    'дівчата':'girls','дівчина':'girl','жінки':'women','жінка':'woman',
-    'моделі':'models','модельки':'models','сексуальні':'sexy',
-    'українські':'ukrainian','українська':'ukrainian',
-    'російські':'russian','купальники':'swimsuits',
+    'Ð´ÐµÐ²ÑƒÑˆÐºÐ¸':'girls','Ð´ÐµÐ²ÑƒÑˆÐºÐ°':'girl','Ð´ÐµÐ²Ð¾Ñ‡ÐºÐ¸':'girls','Ð´ÐµÐ²Ð¾Ñ‡ÐºÐ°':'girl',
+    'Ð¶ÐµÐ½Ñ‰Ð¸Ð½Ñ‹':'women','Ð¶ÐµÐ½Ñ‰Ð¸Ð½Ð°':'woman','Ð¼Ð¾Ð´ÐµÐ»Ð¸':'models','Ð¼Ð¾Ð´ÐµÐ»ÑŒ':'model',
+    'ÑƒÐºÑ€Ð°Ð¸Ð½ÑÐºÐ¸Ðµ':'ukrainian','ÑƒÐºÑ€Ð°Ð¸Ð½ÑÐºÐ°Ñ':'ukrainian',
+    'Ñ€ÑƒÑÑÐºÐ¸Ðµ':'russian','Ñ€ÑƒÑÑÐºÐ°Ñ':'russian',
+    'ÑÐµÐºÑÑƒÐ°Ð»ÑŒÐ½Ñ‹Ðµ':'sexy','ÑÐµÐºÑÑƒÐ°Ð»ÑŒÐ½Ð°Ñ':'sexy','Ð³Ð¾Ñ€ÑÑ‡Ð¸Ðµ':'hot',
+    'ÐºÑƒÐ¿Ð°Ð»ÑŒÐ½Ð¸ÐºÐ¸':'swimsuits','ÐºÑƒÐ¿Ð°Ð»ÑŒÐ½Ð¸Ðº':'swimsuit',
+    'Ð½Ð°ÑƒÑ‡Ð½Ð°Ñ':'scientific','Ð½Ð°ÑƒÑ‡Ð½Ñ‹Ðµ':'scientific','ÑÐºÐ¾Ð½Ð¾Ð¼Ð¸Ñ‡ÐµÑÐºÐ°Ñ':'economic','Ñ„Ð¸Ð½Ð°Ð½ÑÐ¾Ð²Ð°Ñ':'financial','Ð½Ð°ÑƒÐºÐ¾Ð²Ð°':'scientific','Ð½Ð°ÑƒÐºÐ¾Ð²Ñ–':'scientific','Ñ„Ñ–Ð½Ð°Ð½ÑÐ¾Ð²Ð°':'financial','Ð¼Ð¸ÐºÑ€Ð¾':'micro','Ð±Ð¸ÐºÐ¸Ð½Ð¸':'bikini','Ð¸Ð½ÑÑ‚Ð°Ð³Ñ€Ð°Ð¼':'instagram','Ñ‚Ð¸ÐºÑ‚Ð¾Ðº':'tiktok',
+    'Ð´Ñ–Ð²Ñ‡Ð°Ñ‚Ð°':'girls','Ð´Ñ–Ð²Ñ‡Ð¸Ð½Ð°':'girl','Ð¶Ñ–Ð½ÐºÐ¸':'women','Ð¶Ñ–Ð½ÐºÐ°':'woman',
+    'Ð¼Ð¾Ð´ÐµÐ»Ñ–':'models','Ð¼Ð¾Ð´ÐµÐ»ÑŒÐºÐ¸':'models','ÑÐµÐºÑÑƒÐ°Ð»ÑŒÐ½Ñ–':'sexy',
+    'ÑƒÐºÑ€Ð°Ñ—Ð½ÑÑŒÐºÑ–':'ukrainian','ÑƒÐºÑ€Ð°Ñ—Ð½ÑÑŒÐºÐ°':'ukrainian',
+    'Ñ€Ð¾ÑÑ–Ð¹ÑÑŒÐºÑ–':'russian','ÐºÑƒÐ¿Ð°Ð»ÑŒÐ½Ð¸ÐºÐ¸':'swimsuits',
     // V14.24 Russian / Ukrainian age terms
-    'молодые':'young','молодая':'young','молодой':'young','старые':'old','старая':'old','старый':'old','зрелые':'mature','зрелая':'mature',
-    'молоді':'young','молода':'young','старі':'old','стара':'old','зрілі':'mature','зріла':'mature',
+    'Ð¼Ð¾Ð»Ð¾Ð´Ñ‹Ðµ':'young','Ð¼Ð¾Ð»Ð¾Ð´Ð°Ñ':'young','Ð¼Ð¾Ð»Ð¾Ð´Ð¾Ð¹':'young','ÑÑ‚Ð°Ñ€Ñ‹Ðµ':'old','ÑÑ‚Ð°Ñ€Ð°Ñ':'old','ÑÑ‚Ð°Ñ€Ñ‹Ð¹':'old','Ð·Ñ€ÐµÐ»Ñ‹Ðµ':'mature','Ð·Ñ€ÐµÐ»Ð°Ñ':'mature',
+    'Ð¼Ð¾Ð»Ð¾Ð´Ñ–':'young','Ð¼Ð¾Ð»Ð¾Ð´Ð°':'young','ÑÑ‚Ð°Ñ€Ñ–':'old','ÑÑ‚Ð°Ñ€Ð°':'old','Ð·Ñ€Ñ–Ð»Ñ–':'mature','Ð·Ñ€Ñ–Ð»Ð°':'mature',
         // Hindi (common words in Devanagari)
-    'लड़कियां':'girls','लड़की':'girl','महिलाएं':'women','महिला':'woman',
-    'मॉडल':'model','मॉडल्स':'models','वैज्ञानिक':'scientific','वित्तीय':'financial','बिकिनी':'bikini','सेक्सी':'sexy',
+    'à¤²à¤¡à¤¼à¤•à¤¿à¤¯à¤¾à¤‚':'girls','à¤²à¤¡à¤¼à¤•à¥€':'girl','à¤®à¤¹à¤¿à¤²à¤¾à¤à¤‚':'women','à¤®à¤¹à¤¿à¤²à¤¾':'woman',
+    'à¤®à¥‰à¤¡à¤²':'model','à¤®à¥‰à¤¡à¤²à¥à¤¸':'models','à¤µà¥ˆà¤œà¥à¤žà¤¾à¤¨à¤¿à¤•':'scientific','à¤µà¤¿à¤¤à¥à¤¤à¥€à¤¯':'financial','à¤¬à¤¿à¤•à¤¿à¤¨à¥€':'bikini','à¤¸à¥‡à¤•à¥à¤¸à¥€':'sexy',
     // V14.24 Hindi age terms
-    'युवा':'young','जवान':'young','बुजुर्ग':'older','परिपक्व':'mature',
+    'à¤¯à¥à¤µà¤¾':'young','à¤œà¤µà¤¾à¤¨':'young','à¤¬à¥à¤œà¥à¤°à¥à¤—':'older','à¤ªà¤°à¤¿à¤ªà¤•à¥à¤µ':'mature',
         // Korean
-    '여자':'woman','여성':'women','소녀':'girl','모델':'model','과학':'scientific','금융':'financial','경제':'economic',
-    '비키니':'bikini','섹시':'sexy','인스타그램':'instagram','틱톡':'tiktok',
+    'ì—¬ìž':'woman','ì—¬ì„±':'women','ì†Œë…€':'girl','ëª¨ë¸':'model','ê³¼í•™':'scientific','ê¸ˆìœµ':'financial','ê²½ì œ':'economic',
+    'ë¹„í‚¤ë‹ˆ':'bikini','ì„¹ì‹œ':'sexy','ì¸ìŠ¤íƒ€ê·¸ëž¨':'instagram','í‹±í†¡':'tiktok',
     // V14.24 Korean age terms
-    '젊은':'young','어린':'young','나이든':'older','성숙한':'mature',
+    'ì Šì€':'young','ì–´ë¦°':'young','ë‚˜ì´ë“ ':'older','ì„±ìˆ™í•œ':'mature',
         // Japanese
-    '女子':'girls','女性':'women','女の子':'girl','モデル':'model','科学':'scientific','経済':'economic','金融':'financial',
-    'ビキニ':'bikini','セクシー':'sexy','インスタ':'instagram','ティックトック':'tiktok',
+    'å¥³å­':'girls','å¥³æ€§':'women','å¥³ã®å­':'girl','ãƒ¢ãƒ‡ãƒ«':'model','ç§‘å­¦':'scientific','çµŒæ¸ˆ':'economic','é‡‘èž':'financial',
+    'ãƒ“ã‚­ãƒ‹':'bikini','ã‚»ã‚¯ã‚·ãƒ¼':'sexy','ã‚¤ãƒ³ã‚¹ã‚¿':'instagram','ãƒ†ã‚£ãƒƒã‚¯ãƒˆãƒƒã‚¯':'tiktok',
     // V14.24 Japanese age terms
-    '若い':'young','年上':'older','成熟':'mature',
+    'è‹¥ã„':'young','å¹´ä¸Š':'older','æˆç†Ÿ':'mature',
         // Chinese (simplified / traditional)
-    '性感':'sexy','美女':'beautiful women','女孩':'girl','女生':'girls',
-    '女人':'woman','女性':'women','模特':'model','模特儿':'model',
-    '模特兒':'model','科学':'scientific','科學':'scientific','经济':'economic','經濟':'economic','金融':'financial','模型':'model','比基尼':'bikini','泳装':'swimsuit','泳裝':'swimsuit',
-    '抖音':'tiktok','短视频':'shorts','短視頻':'shorts',
+    'æ€§æ„Ÿ':'sexy','ç¾Žå¥³':'beautiful women','å¥³å­©':'girl','å¥³ç”Ÿ':'girls',
+    'å¥³äºº':'woman','å¥³æ€§':'women','æ¨¡ç‰¹':'model','æ¨¡ç‰¹å„¿':'model',
+    'æ¨¡ç‰¹å…’':'model','ç§‘å­¦':'scientific','ç§‘å­¸':'scientific','ç»æµŽ':'economic','ç¶“æ¿Ÿ':'economic','é‡‘èž':'financial','æ¨¡åž‹':'model','æ¯”åŸºå°¼':'bikini','æ³³è£…':'swimsuit','æ³³è£':'swimsuit',
+    'æŠ–éŸ³':'tiktok','çŸ­è§†é¢‘':'shorts','çŸ­è¦–é »':'shorts',
     // V14.24 Chinese age terms
-    '年轻':'young','年輕':'young','年长':'older','年長':'older',
+    'å¹´è½»':'young','å¹´è¼•':'young','å¹´é•¿':'older','å¹´é•·':'older',
         // Arabic
-    'بنات':'girls','فتاة':'girl','نساء':'women','امرأة':'woman',
-    'عارضات':'models','عارضة':'model','بيكيني':'bikini','مثير':'sexy'
+    'Ø¨Ù†Ø§Øª':'girls','ÙØªØ§Ø©':'girl','Ù†Ø³Ø§Ø¡':'women','Ø§Ù…Ø±Ø£Ø©':'woman',
+    'Ø¹Ø§Ø±Ø¶Ø§Øª':'models','Ø¹Ø§Ø±Ø¶Ø©':'model','Ø¨ÙŠÙƒÙŠÙ†ÙŠ':'bikini','Ù…Ø«ÙŠØ±':'sexy'
   }));
   function multilingualNormalizeV1422(input) {
     const raw=String(input||'').normalize('NFKC').toLowerCase().slice(0,600);
@@ -2704,7 +2704,7 @@
     const raw=String(input||'').normalize('NFKC').toLowerCase().slice(0,600);
     if(!raw.trim())return false;
     const s=normalize(raw);
-    const nonLatinPorn=/(?:порно|порнография|ポルノ|पोर्न|포르노|色情视频|色情影片|色情网|色情視頻|成人视频|成人影片|إباحي|إباحية|اباحي|اباحية)/u.test(raw);
+    const nonLatinPorn=/(?:Ð¿Ð¾Ñ€Ð½Ð¾|Ð¿Ð¾Ñ€Ð½Ð¾Ð³Ñ€Ð°Ñ„Ð¸Ñ|ãƒãƒ«ãƒŽ|à¤ªà¥‹à¤°à¥à¤¨|í¬ë¥´ë…¸|è‰²æƒ…è§†é¢‘|è‰²æƒ…å½±ç‰‡|è‰²æƒ…ç½‘|è‰²æƒ…è¦–é »|æˆäººè§†é¢‘|æˆäººå½±ç‰‡|Ø¥Ø¨Ø§Ø­ÙŠ|Ø¥Ø¨Ø§Ø­ÙŠØ©|Ø§Ø¨Ø§Ø­ÙŠ|Ø§Ø¨Ø§Ø­ÙŠØ©)/u.test(raw);
     const rule34Raw=/(?:^|[^a-z0-9])(?:rule[\s._-]*3[\s._-]*4|r[\s._-]*3[\s._-]*4)(?:$|[^a-z0-9])|rule34xxx/.test(raw);
     if(!s&&!nonLatinPorn)return false;
     const words=s.split(' ').filter(Boolean);
@@ -2991,7 +2991,7 @@
     const original=String(input||'').normalize('NFKC').toLowerCase().slice(0,600);
     if(!original.trim())return false;
     // Recognizable terms in scripts that English-only normalization discards.
-    if(/母乳育児|母乳喂养|母乳餵養|母乳哺育|哺乳教程|授乳|모유\s*수유|모유수유|유축|स्तनपान|دَرّ الحليب|الرضاعة الطبيعية|رضاعة طبيعية/u.test(original))return true;
+    if(/æ¯ä¹³è‚²å…|æ¯ä¹³å–‚å…»|æ¯ä¹³é¤µé¤Š|æ¯ä¹³å“ºè‚²|å“ºä¹³æ•™ç¨‹|æŽˆä¹³|ëª¨ìœ \s*ìˆ˜ìœ |ëª¨ìœ ìˆ˜ìœ |ìœ ì¶•|à¤¸à¥à¤¤à¤¨à¤ªà¤¾à¤¨|Ø¯ÙŽØ±Ù‘ Ø§Ù„Ø­Ù„ÙŠØ¨|Ø§Ù„Ø±Ø¶Ø§Ø¹Ø© Ø§Ù„Ø·Ø¨ÙŠØ¹ÙŠØ©|Ø±Ø¶Ø§Ø¹Ø© Ø·Ø¨ÙŠØ¹ÙŠØ©/u.test(original))return true;
     let s=normalize(original);
     if(!s)return false;
     // Preserve phrase boundaries and allow intentional hyphens / spaces.
@@ -3689,7 +3689,7 @@
         // letter three or more times (e.g. 'threesommm' -> 'threesomm').
         const capped=w.replace(/([a-z])\1{2,}/g,'$1$1');
         const candidate=capped!==w?capped:(folded!==w?folded:w);
-        // Ambiguous 3–4 letter words are never corrected via open fuzzy
+        // Ambiguous 3â€“4 letter words are never corrected via open fuzzy
         // matching. A few clear typo spellings are aliased above.
         if(candidate.length>=5&&candidate.length<=18){
           const hits=[];
@@ -3945,7 +3945,7 @@
   // recognized actresses/singers. Explicit identities only, not a guess based
   // on any feminine first name; this protects ordinary news and music lookups.
   // Update the list as needed: no local dictionary can know every performer.
-  const PERFORMER_NAMES_V1424 = "Taylor Swift|Ariana Grande|Dua Lipa|Olivia Rodrigo|Sabrina Carpenter|Selena Gomez|Billie Eilish|Miley Cyrus|Katy Perry|Lana Del Rey|Beyonce|Beyoncé|Rihanna|Shakira|Jennifer Lopez|Lady Gaga|Adele|Britney Spears|Madonna|Mariah Carey|Celine Dion|Whitney Houston|Janet Jackson|Christina Aguilera|Demi Lovato|Halsey|SZA|Doja Cat|Nicki Minaj|Cardi B|Megan Thee Stallion|Camila Cabello|Becky G|Rosalia|Rosalía|Karol G|Anitta|Tate McRae|Gracie Abrams|Chappell Roan|Charli XCX|Kesha|Ellie Goulding|Bebe Rexha|Ava Max|Lorde|Jennie Kim|Jennie Blackpink|Lisa Manobal|Lalisa Manobal|Lisa Blackpink|Rose Blackpink|Rosé Blackpink|Kim Jisoo|Lee Ji Eun|Hyuna|Nayeon|Sana Minatozaki|Sana Twice|Jang Wonyoung|Wonyoung IVE|Bae Suzy|Suzy Bae|Madison Beer|Addison Rae|Hailee Steinfeld|Scarlett Johansson|Sydney Sweeney|Margot Robbie|Ana de Armas|Zendaya|Florence Pugh|Emma Stone|Emma Watson|Jennifer Lawrence|Gal Gadot|Alexandra Daddario|Megan Fox|Jessica Alba|Blake Lively|Anne Hathaway|Natalie Portman|Elizabeth Olsen|Emilia Clarke|Jenna Ortega|Millie Bobby Brown|Sadie Sink|Olivia Wilde|Rachel McAdams|Lily Collins|Lily Rose Depp|Dakota Johnson|Dakota Fanning|Elle Fanning|Mila Kunis|Angelina Jolie|Charlize Theron|Jennifer Aniston|Courteney Cox|Julia Roberts|Nicole Kidman|Amanda Seyfried|Kirsten Dunst|Emma Roberts|Margaret Qualley|Anya Taylor Joy|Saoirse Ronan|Aubrey Plaza|Ayo Edebiri|Brie Larson|Bridgit Mendler|Hilary Duff|Vanessa Hudgens|Ashley Tisdale|Victoria Justice|Miranda Cosgrove|Ariana Greenblatt|Isabela Merced|Sofia Carson|Dove Cameron|Peyton List|Madelyn Cline|Chase Sui Wonders|Lili Reinhart|Camila Mendes|Kiernan Shipka|Katherine Langford|Bella Thorne|Chloe Grace Moretz|Kristen Stewart|Salma Hayek|Sofia Vergara|Penelope Cruz|Eiza Gonzalez|Eiza González|Priyanka Chopra|Priyanka Chopra Jonas|Deepika Padukone|Alia Bhatt|Shraddha Kapoor|Katrina Kaif|Samantha Ruth Prabhu|Rashmika Mandanna|Kareena Kapoor|Kriti Sanon|Disha Patani|Anushka Sharma|Kiara Advani|Sara Ali Khan|Janhvi Kapoor|Nora Fatehi|Tamannaah Bhatia|Mrunal Thakur|Triptii Dimri|Madhuri Dixit|Aishwarya Rai|Aishwarya Rai Bachchan|Sonam Kapoor|Yami Gautam|Nayanthara|Sai Pallavi".split('|').map(n=>
+  const PERFORMER_NAMES_V1424 = "Taylor Swift|Ariana Grande|Dua Lipa|Olivia Rodrigo|Sabrina Carpenter|Selena Gomez|Billie Eilish|Miley Cyrus|Katy Perry|Lana Del Rey|Beyonce|BeyoncÃ©|Rihanna|Shakira|Jennifer Lopez|Lady Gaga|Adele|Britney Spears|Madonna|Mariah Carey|Celine Dion|Whitney Houston|Janet Jackson|Christina Aguilera|Demi Lovato|Halsey|SZA|Doja Cat|Nicki Minaj|Cardi B|Megan Thee Stallion|Camila Cabello|Becky G|Rosalia|RosalÃ­a|Karol G|Anitta|Tate McRae|Gracie Abrams|Chappell Roan|Charli XCX|Kesha|Ellie Goulding|Bebe Rexha|Ava Max|Lorde|Jennie Kim|Jennie Blackpink|Lisa Manobal|Lalisa Manobal|Lisa Blackpink|Rose Blackpink|RosÃ© Blackpink|Kim Jisoo|Lee Ji Eun|Hyuna|Nayeon|Sana Minatozaki|Sana Twice|Jang Wonyoung|Wonyoung IVE|Bae Suzy|Suzy Bae|Madison Beer|Addison Rae|Hailee Steinfeld|Scarlett Johansson|Sydney Sweeney|Margot Robbie|Ana de Armas|Zendaya|Florence Pugh|Emma Stone|Emma Watson|Jennifer Lawrence|Gal Gadot|Alexandra Daddario|Megan Fox|Jessica Alba|Blake Lively|Anne Hathaway|Natalie Portman|Elizabeth Olsen|Emilia Clarke|Jenna Ortega|Millie Bobby Brown|Sadie Sink|Olivia Wilde|Rachel McAdams|Lily Collins|Lily Rose Depp|Dakota Johnson|Dakota Fanning|Elle Fanning|Mila Kunis|Angelina Jolie|Charlize Theron|Jennifer Aniston|Courteney Cox|Julia Roberts|Nicole Kidman|Amanda Seyfried|Kirsten Dunst|Emma Roberts|Margaret Qualley|Anya Taylor Joy|Saoirse Ronan|Aubrey Plaza|Ayo Edebiri|Brie Larson|Bridgit Mendler|Hilary Duff|Vanessa Hudgens|Ashley Tisdale|Victoria Justice|Miranda Cosgrove|Ariana Greenblatt|Isabela Merced|Sofia Carson|Dove Cameron|Peyton List|Madelyn Cline|Chase Sui Wonders|Lili Reinhart|Camila Mendes|Kiernan Shipka|Katherine Langford|Bella Thorne|Chloe Grace Moretz|Kristen Stewart|Salma Hayek|Sofia Vergara|Penelope Cruz|Eiza Gonzalez|Eiza GonzÃ¡lez|Priyanka Chopra|Priyanka Chopra Jonas|Deepika Padukone|Alia Bhatt|Shraddha Kapoor|Katrina Kaif|Samantha Ruth Prabhu|Rashmika Mandanna|Kareena Kapoor|Kriti Sanon|Disha Patani|Anushka Sharma|Kiara Advani|Sara Ali Khan|Janhvi Kapoor|Nora Fatehi|Tamannaah Bhatia|Mrunal Thakur|Triptii Dimri|Madhuri Dixit|Aishwarya Rai|Aishwarya Rai Bachchan|Sonam Kapoor|Yami Gautam|Nayanthara|Sai Pallavi".split('|').map(n=>
     normalize(n).split(' ').map(t=>t.replace(/([a-z])\1+/g,'$1')));
   const PERFORMER_ADJECTIVES_V1424 = new Set((
     'hot hottest hotter hawt sexy sexiest sexier secksy seksy seksi ' +
