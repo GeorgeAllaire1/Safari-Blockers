@@ -5054,7 +5054,7 @@ check();document.addEventListener('DOMContentLoaded',check,{once:true});window.a
 // ==UserScript==
 // @name         V18 Social and Video Blocker (add-on)
 // @namespace    local.content.blocker.v18
-// @version      18.0.4
+// @version      18.0.9
 // @description  Additional local domain, search and YouTube metadata filtering; no allowlist.
 // @match        http://*/*
 // @match        https://*/*
@@ -5070,7 +5070,7 @@ check();document.addEventListener('DOMContentLoaded',check,{once:true});window.a
     'tiktok.net','tiktokcdn-eu.net','tiktokcdn-us.net','tiktokcdn.net','tiktokapis.com','telegram.space','telegram-cdn.org','reddit.app.link','tumblr.co','instagram.net','ddinstagram.com','bibliogram.art','libreddit.org','teddit.net','redlib.catsarch.com','proxyium.com','croxyproxy.com','proxysite.com','hide.me','browserling.com','browser.lol','webproxy.to'
   ];
   const DOMAIN_SET = new Set(DOMAINS);
-  const SETTINGS = { blockShorts: true, blockSearchVideoTabs: true, hideYouTubeRecommendations: false };
+  const SETTINGS = { blockShorts: true, blockSearchVideoTabs: true, hideYouTubeRecommendations: true, blockDiscoveryFeeds: true, hideSearchSuggestions: true, stopInlinePreviews: true, disableNextAutoplay: true, hideSearchThumbnails: true, hidePlaylistDiscovery: true, blockPlaylists: true, hideCommunityRecommendations: true, hideExternalLinkComments: true };
   function decode(s) { s=String(s||''); for(let i=0;i<3;i++){try{const t=decodeURIComponent(s.replace(/\+/g,' '));if(t===s)break;s=t;}catch{break;}}return s; }
   function norm(s){return decode(s).normalize('NFKD').replace(/[\u0300-\u036f\u200b-\u200f\u202a-\u202e\ufeff]/g,'').toLowerCase().replace(/[0-9]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t'}[c]||c)).replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');}
   const compact=s=>norm(s).replace(/ /g,'');
@@ -5093,7 +5093,31 @@ check();document.addEventListener('DOMContentLoaded',check,{once:true});window.a
   // Inspect search text, not opaque URL tokens. Only real URL destinations are
   // checked when a URL is pasted into a search box.
   function searchText(s){return String(s||'').replace(/https?:\/\/[^\s<>"']+/gi, m=>{try{const u=new URL(m);return blockedHost(u.hostname)||viewerRoute(u.pathname)?' tiktok ': ' ';}catch{return ' ';}});}
-  function classify(s,yt=false){s=searchText(s).replace(/[^\s]{101,}/g, token => /^[a-z0-9_%+=.-]+$/i.test(token) ? ' ' : token);const n=norm(s),c=compact(s);if(!n)return '';if(named(s))return 'blocked name';if(SPORTS.test(n)||/\b(?:cheer\s+(?:competitions?|practices?|routines?|teams?|squads?|camps?|try\s*outs?|stunts?|tumbling|championships?|uniforms?|highlights?)|(?:all\s*star|competitive|varsity|school|college|high school|middle school)\s+cheer)\b/.test(n)||yt&&/\bcheer(?:s|ed|ing)?\b/.test(n))return 'blocked sports topic';if(VIEWER_MORE.test(n))return 'social viewer';if(/tiktok|tiktoc|ticktock|tikt0k|tikktok/.test(c))return 'TikTok';if(PLATFORM.test(n)&&ACTION.test(n)||SHORT_PLATFORM.test(n)&&ACTION.test(n)||ANON.test(n)&&MEDIA.test(n)||/\b(?:story|stories)\s+(?:viewer|downloader)|\b(?:viewer|downloader)\s+(?:story|stories)\b/.test(n))return 'social viewer';if(ADULT.test(n)||/rule34|r34(?:video|content)/i.test(decode(s)))return 'adult content';if(yt&&(YT_MORE.test(n)||YT_GRADE.test(decode(s).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' '))||YT_TOPICS.test(n)||YT_PERSON.test(n)||/\b(?:squishy|squishies|preppy|popsicle)\b/.test(n)))return 'YouTube topic';return '';}
+  // V18.0.5: additional YouTube-only viewing preferences.
+  function extraYouTubeTopic(n) {
+    // Remove only recognized non-physical split phrases from this check.
+    // Other classifiers still receive the original normalized text.
+    const rest = n.replace(/\b(?:(?:reverse |forward )?(?:stock|share|equity) splits?|(?:reverse|forward) splits?|splits? (?:screen|view|keyboard|tunneling|payments?|decisions?|testing)|(?:data|dataset|train test|training test|revenue|profit) splits?)\b/g, ' ');
+    if (/\b(?:s+p+l+i+t+s*|over\s*splits?|spli(?:t|tt|ttt)s+|spli[td]s|contortion(?:ists?|ism)?|contortions|back\s*bends?|hand\s*stands?|straddle (?:stretch(?:es|ing)?|holds?|poses?)|aerial (?:silks?|hoops?|fitness|dance)|pole (?:dance|dancing|fitness)|leg (?:holds?|extensions?)|scorpion poses?|tumbling|hip openers?|fit checks?|look\s*books?|fan\s*service|posing routines?|model walks?|runway walks?|swimwear|leotards?)\b/.test(rest)) return true;
+    return /^(?:flexibility|acrobatics)$/.test(n) || /\b(?:flexibility (?:training|challenge|test|tutorial|exercises?)|(?:dance|acrobatics) (?:performances?|compilations?|challenges?))\b/.test(n);
+  }
+  // V18.0.6: extra topics only for searches on YouTube, not watch metadata.
+  function extraYouTubeSearchTopic(n) {
+    return /\b(?:ballet|cos\s*play(?:ers?|ing)?|pilates|yoga|fashion shows?|runway shows?|dance rehearsals?|dance practices?|fitness transformations?|body transformations?|physique transformations?|workout transformations?|swimming|swimmers?|(?:swim|diving|dive) (?:performances?|competitions?|routines?|highlights?|meets?|training|demonstrations?|tutorials?|practice|practices|teams?|championships?)|(?:springboard|platform|synchronized|synchronised|competitive|Olympic) diving)\b/i.test(n) || /^(?:swim|diving|dive)$/.test(n);
+  }
+  // V18.0.7: requested additional search-only restrictions. No global allowlist.
+  function remainingYouTubeSearchTopics(n) {
+    const physical = n.replace(/\b(?:debt|loan|credit|financial|corporate|restructuring) workouts?\b/g, ' ').replace(/\bstretch (?:goals?|assignments?|targets?|budgets?)\b/g, ' ');
+    return /\b(?:twerk(?:s|ed|ing)?|burlesque|(?:fitness|glamou?r|fashion) model(?:s|ing|ling)?|posing (?:competitions?|contests?)|boudoir|pin\s*up (?:photos?|photography|photoshoots?)|kiss(?:ing)? scenes?|intimate scenes?|dating (?:shows?|reality shows?)|beauty (?:pageants?|competitions?|contests?)|pageants?|pageantry|dance (?:covers?|auditions?|competitions?|contests?|recitals?)|fan edits?|celebrity edits?|influencer (?:compilations?|edits?)|beach vlogs?|pool part(?:y|ies)|figure skat(?:ing|ers?)|asmr role\s*play(?:s|ing)?|challenge videos?|pranks?|prank videos?|music videos?)\b/.test(n) || /\b(?:stretch(?:es|ing)?|fitness|work\s*outs?|working out)\b/.test(physical);
+  }
+  // V18.0.8: category-specific filtering, not a channel allowlist.
+  function personalEntertainment(n, search=false) {
+    return /\b(?:personal|lifestyle|everyday life|daily life|life update|family life|weekend life) (?:vlogs?|video blogs?)\b/.test(n) ||
+      /\b(?:vlogs?|video blogs?) (?:about|of) (?:my|our) (?:life|daily life|routine|day|week|weekend)\b/.test(n) ||
+      /\b(?:influencer (?:entertainment|drama|gossip|vlogs?|lifestyle)|(?:lifestyle|personal) influencers?|influencers? (?:daily|personal) life)\b/.test(n) ||
+      (search && /^(?:vlogs?|vlogging|personal channels?|lifestyle channels?|influencer channels?|influencer videos?)$/.test(n));
+  }
+  function classify(s,yt=false,search=false){s=searchText(s).replace(/[^\s]{101,}/g, token => /^[a-z0-9_%+=.-]+$/i.test(token) ? ' ' : token);const n=norm(s),c=compact(s);if(!n)return '';if(yt&&personalEntertainment(n,search))return 'YouTube personal entertainment';if(yt&&search&&(extraYouTubeSearchTopic(n)||remainingYouTubeSearchTopics(n)))return 'YouTube search topic';if(yt&&extraYouTubeTopic(n))return 'YouTube topic';if(named(s))return 'blocked name';if(SPORTS.test(n)||/\b(?:cheer\s+(?:competitions?|practices?|routines?|teams?|squads?|camps?|try\s*outs?|stunts?|tumbling|championships?|uniforms?|highlights?)|(?:all\s*star|competitive|varsity|school|college|high school|middle school)\s+cheer)\b/.test(n)||yt&&/\bcheer(?:s|ed|ing)?\b/.test(n))return 'blocked sports topic';if(VIEWER_MORE.test(n))return 'social viewer';if(/tiktok|tiktoc|ticktock|tikt0k|tikktok/.test(c))return 'TikTok';if(PLATFORM.test(n)&&ACTION.test(n)||SHORT_PLATFORM.test(n)&&ACTION.test(n)||ANON.test(n)&&MEDIA.test(n)||/\b(?:story|stories)\s+(?:viewer|downloader)|\b(?:viewer|downloader)\s+(?:story|stories)\b/.test(n))return 'social viewer';if(ADULT.test(n)||/rule34|r34(?:video|content)/i.test(decode(s)))return 'adult content';if(yt&&(YT_MORE.test(n)||YT_GRADE.test(decode(s).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' '))||YT_TOPICS.test(n)||YT_PERSON.test(n)||/\b(?:squishy|squishies|preppy|popsicle)\b/.test(n)))return 'YouTube topic';return '';}
   const PLATFORM_LABEL='(?:tik-?tok|tiktoc|tik|tok|tt|insta|instagram|ig|tg|telegram|reddit|tumblr)';
   const ACTION_LABEL='(?:view(?:er|ers|ing)?|watch(?:er)?|download(?:er|ers)?|story|stories|reels?|proxy|mirror|scrap(?:er|e)|fetch|archive|counter|analytics|repost|embed|player|video|videos|profile|profiles|media|backup|stats)';
   const HOST_PAIR=new RegExp('^(?:'+PLATFORM_LABEL+'-?'+ACTION_LABEL+'|'+ACTION_LABEL+'-?'+PLATFORM_LABEL+'|(?:anonymous|anon|secret|private)-?(?:story|stories)?-?(?:viewer|downloader)|(?:story|stories)-?(?:viewer|downloader)|(?:social-?media|social-?profile|social-?video)-?(?:viewer|downloader|mirror|archive|scraper)|(?:web-?proxy|anonymous-?browser|remote-?browser)|(?:redlib|libreddit|teddit|bibliogram|tumbex)|(?:tik-?tok|insta-?gram|reddit|tumblr|telegram)-?(?:analytics|repost|embed|player|video|videos|profile|profiles|media|backup|archives|stats))(?:[0-9]+)?$','i');
@@ -5102,15 +5126,15 @@ check();document.addEventListener('DOMContentLoaded',check,{once:true});window.a
   // nested URL strings or substrings of unrelated paths.
   function viewerRoute(path){const parts=path.split('/').filter(Boolean).map(x=>decode(x).toLowerCase());return parts.some((x,i)=>HOST_PAIR.test(x)||/^(?:social-media|socialmedia|social-profile|social-video)$/.test(x)&&/^(?:viewer|download|downloader|mirror|archive|embed|player)$/.test(parts[i+1]||'')||new RegExp('^'+PLATFORM_LABEL+'$').test(x)&&new RegExp('^'+ACTION_LABEL+'$').test(parts[i+1]||'')||new RegExp('^'+ACTION_LABEL+'$').test(x)&&new RegExp('^'+PLATFORM_LABEL+'$').test(parts[i+1]||''));}
   function isSearchHost(h){return /^(?:(?:[a-z0-9-]+\.)*google\.(?:com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})|(?:[a-z0-9-]+\.)*(?:bing\.com|duckduckgo\.com|yandex\.(?:com|ru)|startpage\.com|qwant\.com|ecosia\.org|kagi\.com|mojeek\.com)|search\.(?:yahoo\.com|brave\.com|aol\.com))$/.test(h);}
-  function inspect(raw,base){let u;try{u=new URL(raw,base||'https://example.org/');}catch{return '';}if(!/^https?:$/.test(u.protocol))return '';const h=u.hostname.toLowerCase(),p=u.pathname,yt=h==='youtu.be'||h==='youtube.com'||h.endsWith('.youtube.com')||h==='youtube-nocookie.com'||h.endsWith('.youtube-nocookie.com');if(blockedHost(h))return 'blocked website';if(yt&&SETTINGS.blockShorts&&/^\/(?:shorts|feed\/shorts)(?:\/|$)/i.test(p))return 'YouTube Shorts';
+  function inspect(raw,base){let u;try{u=new URL(raw,base||'https://example.org/');}catch{return '';}if(!/^https?:$/.test(u.protocol))return '';const h=u.hostname.toLowerCase(),p=u.pathname,yt=h==='youtu.be'||h==='youtube.com'||h.endsWith('.youtube.com')||h==='youtube-nocookie.com'||h.endsWith('.youtube-nocookie.com');if(blockedHost(h))return 'blocked website';if(yt&&SETTINGS.blockPlaylists&&(/^\/(?:playlist|playlists|feed\/playlists)(?:\/|$)/i.test(p)||/^\/(?:@[^/]+|(?:channel|c|user)\/[^/]+)\/playlists(?:\/|$)/i.test(p)||u.searchParams.has('list')||u.searchParams.has('playlist')||(/^\/embed\/videoseries(?:\/|$)/i.test(p))))return 'YouTube playlists';if(yt&&SETTINGS.blockShorts&&/^\/(?:shorts|feed\/shorts)(?:\/|$)/i.test(p))return 'YouTube Shorts';if(yt&&SETTINGS.blockDiscoveryFeeds&&/^\/(?:feed\/(?:trending|explore|live|community|posts)|trending|explore|live\/?$)(?:\/|$)/i.test(p))return 'YouTube discovery feed';
     const searchHost=isSearchHost(h),searchPath=/(?:^|\/)(?:search|results|webhp|find)(?:\/|$)/i.test(p);
     const realSearch=yt? /^\/results\/?$/.test(p):searchPath||searchHost&&/^\/?$/.test(p);
-    if(realSearch){for(const key of ['q','query','search_query','p','text','keyword','keywords','search','term']){for(const val of u.searchParams.getAll(key)){const r=classify(val,yt);if(r)return r;}}}
+    if(realSearch){for(const key of ['q','query','search_query','p','text','keyword','keywords','search','term']){for(const val of u.searchParams.getAll(key)){const r=classify(val,yt,true);if(r)return r;}}}
     if(searchHost&&SETTINGS.blockSearchVideoTabs&&(/\/videos?\/search|\/search\/video|\/video\/search/.test(p)||['vid','video','videos'].includes(u.searchParams.get('tbm'))||u.searchParams.get('udm')==='7'))return 'video search tab';
     if(!yt&&viewerRoute(p))return 'social viewer route';
     // Only follow target parameters on recognized redirect routes or search engines.
     if(searchHost||/(?:^|\/)(?:redirect|out|away|url|link|go)(?:\/|$)/i.test(p)){for(const k of ['url','u','target','dest','destination','redirect','redirect_url','r','q']){const v=u.searchParams.get(k)||'';if(/^https?:\/\//i.test(v)){try{const t=new URL(v);if(blockedHost(t.hostname)||viewerRoute(t.pathname))return 'redirect to blocked website';}catch{}}}}return '';}
-  if(typeof module==='object'&&module.exports){module.exports={classify,blockedHost,inspect,norm,DOMAINS,SETTINGS};return;}
+  if(typeof module==='object'&&module.exports){module.exports={classify,blockedHost,inspect,norm,DOMAINS,SETTINGS,externalCommentLink,personalEntertainment};return;}
   if(typeof document==='undefined'||window.__v18SocialFilter)return;window.__v18SocialFilter=true;
   const flag='data-v18-hidden';const own='v18-social-overlay';let overlay,reason='',scheduled=false,lastURL='',watchKey='',watchSince=0;
   const yt=()=>/(^|\.)(youtube\.com|youtube-nocookie\.com)$/.test(location.hostname)||location.hostname==='youtu.be';
@@ -5119,19 +5143,107 @@ check();document.addEventListener('DOMContentLoaded',check,{once:true});window.a
   function textOf(el){return Array.from(el.querySelectorAll(metaSelectors)).map(x=>[x.textContent,x.getAttribute('title'),x.getAttribute('aria-label')].filter(Boolean).join(' ')).join(' ');}
   function hide(el,yes){if(!el)return;if(yes){if(!el.hasAttribute(flag))el.setAttribute(flag,'1');}else if(el.hasAttribute(flag))el.removeAttribute(flag);}
   function css(){if(!document.documentElement||document.getElementById('v18-style'))return;const s=document.createElement('style');s.id='v18-style';s.textContent=`[${flag}]{display:none!important} html[data-v18-youtube] .ytp-endscreen-content,html[data-v18-youtube] .ytp-ce-element,html[data-v18-youtube] .ytp-autonav-endscreen,html[data-v18-youtube] .ytp-videowall-still{display:none!important} html[data-v18-blocked] body{visibility:hidden!important} #${own}{visibility:visible!important;position:fixed!important;inset:0!important;z-index:2147483647!important;background:#111!important;color:white!important;display:grid!important;place-items:center!important;text-align:center!important;font:600 19px system-ui!important;padding:24px!important;box-sizing:border-box!important}`;document.documentElement.appendChild(s);}
+  // Discovery controls are scoped to YouTube and do not hide search results or the main player.
+  const recommendationCSS = [
+    'html[data-v18-home] ytd-browse[page-subtype="home"] #contents',
+    'html[data-v18-home] ytd-rich-grid-renderer',
+    'html[data-v18-home] ytm-browse',
+    'html[data-v18-home] ytm-rich-grid-renderer',
+    'html[data-v18-home] ytm-section-list-renderer',
+    'html[data-v18-watch] #related',
+    'html[data-v18-watch] ytd-watch-next-secondary-results-renderer',
+    'html[data-v18-watch] ytm-watch-next-secondary-results-renderer',
+    'html[data-v18-watch] ytm-item-section-renderer[section-identifier="related-items"]',
+    'html[data-v18-watch] ytm-compact-video-renderer',
+    'html[data-v18-watch] ytm-video-with-context-renderer',
+    'html[data-v18-watch] .ytp-pause-overlay',
+    'html[data-v18-watch] .ytp-suggestion-set',
+    'html[data-v18-home] ytd-browse[page-subtype="home"] ytd-shelf-renderer'
+  ];
+  const suggestionsCSS = ['.sbdd_b','.sbsb_a','.sbsb_b','ytd-searchbox [role="listbox"]','yt-searchbox [role="listbox"]','yt-searchbox-suggestions','yt-searchbox-suggestions-container','ytm-search-suggestion','ytm-search-suggestions','ytm-searchbox [role="listbox"]','ytm-searchbox-suggestions','ytm-search-suggestions-section','ytm-search-suggestion-section'];
+  const previewHosts='ytd-thumbnail,ytd-moving-thumbnail-renderer,yt-thumbnail-view-model,.yt-thumbnail-view-model,ytd-rich-item-renderer,ytd-rich-grid-media,ytd-video-renderer,ytd-compact-video-renderer,ytd-grid-video-renderer,yt-lockup-view-model,.yt-lockup-view-model,ytm-video-with-context-renderer,ytm-rich-item-renderer,.ytp-inline-preview-ui';
+  function previewVideo(v){return v?.tagName==='VIDEO'&&Boolean(v.closest(previewHosts))&&!v.closest('#movie_player,ytd-player,yt-player-manager');}
+  function stopPreview(v){if(!previewVideo(v))return false;try{v.autoplay=false;v.removeAttribute('autoplay');if(!v.paused)v.pause();}catch{}return true;}
+  let lastAutoplayAttempt=0;
+  function turnOffAutoplay(){if(!SETTINGS.disableNextAutoplay||!watchRoute()||Date.now()-lastAutoplayAttempt<1000)return;const selector='.ytp-autonav-toggle-button[aria-checked="true"],ytm-autonav-toggle-renderer [role="switch"][aria-checked="true"],ytm-autonav-toggle-renderer[aria-checked="true"],ytm-autoplay-bar-renderer [role="switch"][aria-checked="true"]';const toggle=document.querySelector(selector);if(toggle){lastAutoplayAttempt=Date.now();try{toggle.click();}catch{}}}
+  // Keep ordinary channel results, channel tabs, titles, and video links intact.
+  // Hide visual discovery surfaces, not the main player or the channel itself.
+  const searchThumbnailCSS = [
+    'ytd-thumbnail img','ytd-thumbnail video','yt-thumbnail-view-model img',
+    '.yt-thumbnail-view-model img','ytm-thumbnail img',
+    'ytm-video-with-context-renderer .media-item-thumbnail img',
+    'ytm-compact-video-renderer .compact-media-item-image img',
+    'ytm-playlist-renderer .media-item-thumbnail img',
+    '.yt-lockup-view-model__content-image img'
+  ];
+  const playlistDiscoveryCSS = [
+    'ytd-playlist-renderer','ytm-playlist-renderer','ytd-radio-renderer','ytm-radio-renderer',
+    'ytd-compact-radio-renderer','ytd-compact-playlist-renderer',
+    'yt-lockup-view-model:has(a[href^="/playlist?"])',
+    'yt-lockup-view-model:has(a[href*="list=RD"])'
+  ];
+  const allPlaylistCSS = [
+    ...playlistDiscoveryCSS,
+    'ytd-playlist-panel-renderer','ytm-playlist-panel-renderer',
+    'ytd-grid-playlist-renderer','ytd-playlist-video-list-renderer',
+    'ytm-playlist-video-list-renderer','ytd-playlist-sidebar-renderer',
+    'yt-tab-shape:has(a[href$="/playlists"])',
+    'tp-yt-paper-tab:has(a[href$="/playlists"])',
+    'a[href^="/playlist?"]','a[href^="/feed/playlists"]',
+    'a[href$="/playlists"]','a[href*="/playlists?"]'
+  ];
+  const communityCSS = [
+    'ytd-post-renderer','ytd-backstage-post-renderer','ytd-backstage-post-thread-renderer',
+    'ytm-post-renderer','ytm-backstage-post-renderer','ytm-backstage-post-thread-renderer',
+    'ytd-shelf-renderer:has(ytd-backstage-post-renderer)',
+    'ytd-rich-shelf-renderer:has(ytd-post-renderer)',
+    'ytm-shelf-renderer:has(ytm-post-renderer)'
+  ];
+  const externalCommentFlag = 'data-v18-external-comment';
+  function externalCommentLink(raw, base='https://www.youtube.com/') {
+    try {
+      const u=new URL(raw,base);
+      if(!/^https?:$/.test(u.protocol))return false;
+      if(!/(^|\.)(youtube\.com|youtube-nocookie\.com)$/.test(u.hostname)&&u.hostname!=='youtu.be')return true;
+      if(/^\/redirect(?:\/|$)/.test(u.pathname)){
+        const target=u.searchParams.get('q')||u.searchParams.get('url')||u.searchParams.get('u')||'';
+        if(!/^https?:\/\//i.test(target))return true;
+        const t=new URL(target);
+        return !/(^|\.)(youtube\.com|youtube-nocookie\.com)$/.test(t.hostname)&&t.hostname!=='youtu.be';
+      }
+    }catch{}return false;
+  }
+  function hideExternalComments(){
+    if(!SETTINGS.hideExternalLinkComments||!watchRoute())return;
+    const comments=document.querySelectorAll('ytd-comment-view-model,ytd-comment-renderer,ytm-comment-renderer,ytm-comment-view-model');
+    for(const c of comments){
+      const content=c.querySelector('#content-text,#content-text-container,ytm-attributed-string,yt-attributed-string,ytm-comment-text-renderer,.comment-text');
+      const links=content?Array.from(content.querySelectorAll('a[href]')):[];
+      const plain=content?.textContent?.match(/https?:\/\/[^\s<>]+/gi)||[];
+      const hidden=links.some(a=>externalCommentLink(a.href,location.href))||plain.some(a=>externalCommentLink(a,location.href));
+      if(c.hasAttribute(externalCommentFlag)!==hidden)c.toggleAttribute(externalCommentFlag,hidden);
+    }
+  }
+  function discoveryControls(){const root=document.documentElement;if(!root)return;const youtube=yt();root.toggleAttribute('data-v18-home',youtube&&SETTINGS.hideYouTubeRecommendations&&location.pathname==='/');root.toggleAttribute('data-v18-watch',youtube&&SETTINGS.hideYouTubeRecommendations&&watchRoute());root.toggleAttribute('data-v18-search',youtube&&/^\/results\/?$/.test(location.pathname));if(!youtube)return;
+    if(!document.getElementById('v18-discovery-style')){const style=document.createElement('style');style.id='v18-discovery-style';const rules=[];if(SETTINGS.hideYouTubeRecommendations)rules.push(recommendationCSS.join(',')+'{display:none!important}');if(SETTINGS.hideSearchSuggestions)rules.push(suggestionsCSS.map(x=>'html[data-v18-youtube] '+x).join(',')+'{display:none!important}');if(SETTINGS.hideSearchThumbnails)rules.push(searchThumbnailCSS.map(x=>'html[data-v18-search] '+x).join(',')+'{visibility:hidden!important}');if(SETTINGS.hidePlaylistDiscovery)rules.push(playlistDiscoveryCSS.map(x=>'html[data-v18-search] '+x).join(',')+'{display:none!important}');if(SETTINGS.blockPlaylists)rules.push(allPlaylistCSS.map(x=>'html[data-v18-youtube] '+x).join(',')+'{display:none!important}');if(SETTINGS.hideCommunityRecommendations)rules.push(communityCSS.map(x=>'html[data-v18-youtube] '+x).join(',')+'{display:none!important}');if(SETTINGS.hideExternalLinkComments)rules.push('html[data-v18-youtube] ['+externalCommentFlag+']{display:none!important}');style.textContent=rules.join('\n');root.appendChild(style);}
+    if(SETTINGS.stopInlinePreviews)for(const v of document.querySelectorAll('video'))stopPreview(v);
+    turnOffAutoplay();
+    hideExternalComments();
+  }
   function pause(){for(const m of document.querySelectorAll('video,audio')){try{m.pause();}catch{}}}
   function block(r){reason=r;if(!document.documentElement)return;css();document.documentElement.setAttribute('data-v18-blocked','1');if(!overlay||!overlay.isConnected){overlay=document.createElement('div');overlay.id=own;document.documentElement.appendChild(overlay);}if(overlay.textContent!=='Blocked by V18 — '+r)overlay.textContent='Blocked by V18 — '+r;pause();}
   function clear(){reason='';document.documentElement?.removeAttribute('data-v18-blocked');overlay?.remove();overlay=null;}
   function watchText(){const sels='ytd-watch-metadata h1,ytd-watch-metadata #channel-name,ytd-watch-metadata #owner,ytm-slim-video-metadata-section h2,ytm-slim-video-information-renderer h2,ytm-slim-owner-renderer,ytm-video-owner-renderer,#movie_player .ytp-title-link,meta[property="og:title"],meta[itemprop="name"],meta[name="description"],meta[property="og:description"],ytd-watch-metadata #description-inline-expander #description,ytm-expandable-video-description-body-renderer';return [document.title.replace(/\s*-\s*YouTube\s*$/i,''),...Array.from(document.querySelectorAll(sels)).map(x=>x.getAttribute('content')||x.textContent)].filter(Boolean).join(' ');}
   function watchRoute(){return yt()&&(/^\/(?:watch|live|embed|shorts)(?:\/|$)/.test(location.pathname)||location.hostname==='youtu.be');}
   function metadataPending(){if(!watchRoute())return false;const u=new URL(location.href);const key=u.pathname+'?v='+(u.searchParams.get('v')||'');if(key!==watchKey){watchKey=key;watchSince=Date.now();}if(Date.now()-watchSince>=5000)return false;const flex=document.querySelector('ytd-watch-flexy[video-id]');if(flex&&u.searchParams.get('v')&&flex.getAttribute('video-id')!==u.searchParams.get('v'))return true;const el=document.querySelector('ytd-watch-metadata h1,ytm-slim-video-metadata-section h2,ytm-slim-video-information-renderer h2,#movie_player .ytp-title-link,meta[property="og:title"]');return !((el?.getAttribute('content')||el?.textContent||'').trim());}
-  function scan(){scheduled=false;if(!document.documentElement)return;css();lastURL=location.href;let r=inspect(lastURL);if(r){block(r);return;}if(yt()){document.documentElement.setAttribute('data-v18-youtube','1');const watch=/^\/(?:watch|live|embed|shorts)(?:\/|$)/.test(location.pathname)||location.hostname==='youtu.be';if(watch){r=classify(watchText(),true);if(r){block(r);return;}if(metadataPending()){block('Checking video metadata');return;}}if(/^\/(?:@|channel\/|c\/|user\/)/.test(location.pathname)){const head=document.querySelector('yt-page-header-renderer,ytd-c4-tabbed-header-renderer,ytm-channel-header-renderer');r=classify([document.title,head?.textContent,decode(location.pathname)].join(' '),true);if(r){block(r);return;}}clear();for(const c of document.querySelectorAll(cards)){const t=textOf(c);const links=Array.from(c.querySelectorAll('a[href]'));const bad=classify(t,true)||links.some(a=>inspect(a.href)||SETTINGS.blockShorts&&/^\/shorts(?:\/|$)/.test(new URL(a.href,location.href).pathname));hide(c,Boolean(bad));}if(SETTINGS.blockShorts){for(const s of document.querySelectorAll('ytd-reel-shelf-renderer,ytm-reel-shelf-renderer,ytd-rich-shelf-renderer[is-shorts],ytm-shorts-lockup-view-model'))hide(s,true);}if(SETTINGS.hideYouTubeRecommendations){for(const s of document.querySelectorAll('#related,ytm-single-column-watch-next-results-renderer'))hide(s,true);}}
+  function scan(){scheduled=false;if(!document.documentElement)return;css();lastURL=location.href;let r=inspect(lastURL);if(r){block(r);return;}if(yt()){document.documentElement.setAttribute('data-v18-youtube','1');discoveryControls();const watch=/^\/(?:watch|live|embed|shorts)(?:\/|$)/.test(location.pathname)||location.hostname==='youtu.be';if(watch){r=classify(watchText(),true);if(r){block(r);return;}if(metadataPending()){block('Checking video metadata');return;}}if(/^\/(?:@|channel\/|c\/|user\/)/.test(location.pathname)){const head=document.querySelector('yt-page-header-renderer,ytd-c4-tabbed-header-renderer,ytm-channel-header-renderer');r=classify([document.title,head?.textContent,decode(location.pathname)].join(' '),true);if(r){block(r);return;}}clear();for(const c of document.querySelectorAll(cards)){const t=textOf(c);const links=Array.from(c.querySelectorAll('a[href]'));const bad=classify(t,true)||links.some(a=>inspect(a.href)||SETTINGS.blockShorts&&/^\/shorts(?:\/|$)/.test(new URL(a.href,location.href).pathname));hide(c,Boolean(bad));}if(SETTINGS.blockShorts){for(const s of document.querySelectorAll('ytd-reel-shelf-renderer,ytm-reel-shelf-renderer,ytd-rich-shelf-renderer[is-shorts],ytm-shorts-lockup-view-model'))hide(s,true);}if(SETTINGS.hideYouTubeRecommendations){for(const s of document.querySelectorAll('#related,ytm-watch-next-secondary-results-renderer'))hide(s,true);}}
     else {clear();for(const a of document.querySelectorAll('a[href]')){if(inspect(a.href)){const c=a.closest('div.MjjYud,li.b_algo,article,[data-testid="result"],.result,.web-result');hide(c||a,true);}else if(a.hasAttribute(flag)){hide(a,false);}}for(const f of document.querySelectorAll('iframe[src],embed[src],object[data],video[src],video source[src],audio[src]')){if(inspect(f.getAttribute('src')||f.getAttribute('data'),location.href)){hide(f,true);const media=f.closest('video,audio');if(media){try{media.pause();}catch{}hide(media,true);}if(f.tagName==='IFRAME'&&f.getAttribute('src')!=='about:blank')f.setAttribute('src','about:blank');}}}
   }
   function queue(){if(scheduled)return;scheduled=true;setTimeout(scan,70);}
-  document.addEventListener('play',e=>{if(reason||inspect(location.href)||watchRoute()&&(metadataPending()||classify(watchText(),true))){try{e.target.pause();}catch{}queue();}},true);
+  document.addEventListener('play',e=>{if(yt()&&SETTINGS.stopInlinePreviews&&stopPreview(e.target))return;if(reason||inspect(location.href)||watchRoute()&&(metadataPending()||classify(watchText(),true))){try{e.target.pause();}catch{}queue();}},true);
   document.addEventListener('click',e=>{const a=e.target?.closest?.('a[href]');if(a&&(inspect(a.href)||yt()&&classify(textOf(a.closest(cards)||a),true))){e.preventDefault();e.stopImmediatePropagation();}},true);
-  document.addEventListener('submit',e=>{const f=e.target;if(!f?.querySelectorAll)return;const searchForm=isSearchHost(location.hostname)||yt()||/(?:^|\/)(?:search|results|find)(?:\/|$)/i.test(new URL(f.action||location.href,location.href).pathname);const val=Array.from(f.querySelectorAll(searchForm?'input[type=search],input[name=q],input[name=search_query],input[name=query],input[name=p],input[name=text]':'input[type=search]')).map(i=>i.value).join(' ');if(val&&classify(val,yt())){e.preventDefault();e.stopImmediatePropagation();block(classify(val,yt()));}},true);
+  document.addEventListener('submit',e=>{const f=e.target;if(!f?.querySelectorAll)return;const searchForm=isSearchHost(location.hostname)||yt()||/(?:^|\/)(?:search|results|find)(?:\/|$)/i.test(new URL(f.action||location.href,location.href).pathname);const val=Array.from(f.querySelectorAll(searchForm?'input[type=search],input[name=q],input[name=search_query],input[name=query],input[name=p],input[name=text]':'input[type=search]')).map(i=>i.value).join(' ');if(val&&classify(val,yt(),true)){e.preventDefault();e.stopImmediatePropagation();block(classify(val,yt(),true));}},true);
+  document.addEventListener('ended',()=>{if(yt())turnOffAutoplay();},true);
   document.addEventListener('yt-navigate-finish',queue,true);document.addEventListener('yt-page-data-updated',queue,true);window.addEventListener('popstate',queue);window.addEventListener('hashchange',queue);
   function start(){if(!document.documentElement){setTimeout(start,20);return;}scan();new MutationObserver(queue).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['href','src','title','aria-label','content']});setInterval(()=>{if(lastURL!==location.href)scan();else if(reason){pause();if(reason==='Checking video metadata')queue();}else if(yt())queue();},650);}
   start();
