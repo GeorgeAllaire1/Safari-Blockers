@@ -1,14 +1,14 @@
 // ==UserScript==
 // @name         Safari Combined Blockers - V14.38 + Blocklist Add-on v2.5
 // @namespace    local.safari.combined-blockers
-// @version      1.0.6
-// @description  Runs both original V14.38 search blocker and full v2.5 name blocklist add-on.
+// @version      1.0.7
+// @description  Combined V14.38 (youth-context patch), v2.5, V15, V16, V17 and V18.0.14.
 // @match        *://*/*
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==
 
-// ===== ORIGINAL V14.38 SCRIPT: UNMODIFIED BODY =====
+// ===== V14.38 SCRIPT: YOUTH-CONTEXT PATCH =====
 (function () {
   'use strict';
 
@@ -752,7 +752,9 @@
 
     // Exact entertainment/news/factual uses are allowed when they do not
     // simultaneously request visualized bodies, clothes, or sexual content.
-    const factual=(informational||namedEntertainment||schoolEvent||concreteCreative||selfHealth||sportsHighlights||institutional);
+    // Recognize concrete youth social/cultural topics without relaxing explicit viewing rules.
+    const youthSocialTopic=has(/\b(?:teens?|teenage|teenagers?|youth|adolescents?|adolescent)\b/) && has(/\b(?:culture|subcultures?|degeneracy|social norms?|social trends?|peer pressure|generational attitudes?|social problems?|social behavior|social behaviour|employment|literacy|crime|crime rates?|delinquency|civic engagement)\b/);
+    const factual=(informational||namedEntertainment||schoolEvent||concreteCreative||selfHealth||sportsHighlights||institutional||youthSocialTopic);
     if(factual && !explicitBait)return false;
 
     // Some school/recital searches mention girls dancing, without a visual
@@ -5054,7 +5056,7 @@ check();document.addEventListener('DOMContentLoaded',check,{once:true});window.a
 // ==UserScript==
 // @name         V18 Social and Video Blocker (add-on)
 // @namespace    local.content.blocker.v18
-// @version      18.0.9
+// @version      18.0.14
 // @description  Additional local domain, search and YouTube metadata filtering; no allowlist.
 // @match        http://*/*
 // @match        https://*/*
@@ -5070,7 +5072,7 @@ check();document.addEventListener('DOMContentLoaded',check,{once:true});window.a
     'tiktok.net','tiktokcdn-eu.net','tiktokcdn-us.net','tiktokcdn.net','tiktokapis.com','telegram.space','telegram-cdn.org','reddit.app.link','tumblr.co','instagram.net','ddinstagram.com','bibliogram.art','libreddit.org','teddit.net','redlib.catsarch.com','proxyium.com','croxyproxy.com','proxysite.com','hide.me','browserling.com','browser.lol','webproxy.to'
   ];
   const DOMAIN_SET = new Set(DOMAINS);
-  const SETTINGS = { blockShorts: true, blockSearchVideoTabs: true, hideYouTubeRecommendations: true, blockDiscoveryFeeds: true, hideSearchSuggestions: true, stopInlinePreviews: true, disableNextAutoplay: true, hideSearchThumbnails: true, hidePlaylistDiscovery: true, blockPlaylists: true, hideCommunityRecommendations: true, hideExternalLinkComments: true };
+  const SETTINGS = { blockShorts: true, blockSearchVideoTabs: true, hideYouTubeRecommendations: true, hideHomeRecommendations: false, blockDiscoveryFeeds: true, hideSearchSuggestions: true, stopInlinePreviews: true, disableNextAutoplay: true, hideSearchThumbnails: false, hidePlaylistDiscovery: true, blockPlaylists: true, hideCommunityRecommendations: true, hideExternalLinkComments: true };
   function decode(s) { s=String(s||''); for(let i=0;i<3;i++){try{const t=decodeURIComponent(s.replace(/\+/g,' '));if(t===s)break;s=t;}catch{break;}}return s; }
   function norm(s){return decode(s).normalize('NFKD').replace(/[\u0300-\u036f\u200b-\u200f\u202a-\u202e\ufeff]/g,'').toLowerCase().replace(/[0-9]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t'}[c]||c)).replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');}
   const compact=s=>norm(s).replace(/ /g,'');
@@ -5083,12 +5085,26 @@ check();document.addEventListener('DOMContentLoaded',check,{once:true});window.a
   // Explicit user-requested sports topics: apply to web searches AND YouTube metadata.
   // Match words and spelling variants, not arbitrary URL paths or parameters.
   const SPORTS=/\b(?:cheer(?:leaders?|leading|lead|leadering|leeding|leeders?)|cheer\s+(?:lead(?:ers?|ing)?|leeding|leeders?)|cheer\s*lead(?:ers?|ing)?|volley\s*ball(?:s|ers|ing)?|volley\s*bal|volly\s*ball(?:s)?|volly\s*bal|voley\s*ball(?:s)?|voley\s*bal|v\s*ball|vball)\b/;
-  const YT_TOPICS=/\b(?:squish(?:y|ies|ie|e[es])|popsicles?|preppy|make\s*up|get ready with me|grwm|get unready with me|stretch(?:ing)? with me|morning routines?|night(?:\s*time)? routines?|evening routines?|(?:getting|get|got|waking|wake|woke) (?:up|out of bed)|(?:first|last) day (?:of|at|in) (?:\w+ ){0,3}(?:school|kindergarten|college)|middle school|high school|school (?:vlogs?|routines?|hauls?|outfits?|morning|day in my life)|back to school|what s in my (?:bag|backpack)|day in (?:my|the) life|daily vlogs?|week in my life|room tours?|closet tours?|outfit(?:s| of the day)?|ootd|try\s*on|clothing hauls?|shopping hauls?|beauty hauls?|skincare|skin care|hair routines?|hair tutorials?|nail tutorials?|lip gloss|beauty tutorials?|fashion hauls?|unboxing toys?|toy (?:reviews?|hauls?|unboxing|collection)|(?:doll|dolls|slime|fidget|squishmallow|squishmallows|blind box|plushie|plushies|mini brands|makeup toys?)|sleepover|pajama routines?|dance challenges?|dance routines?|gymnastics routines?|cheerleading|cheer routines?|bikini|lingerie|swimsuits?|thirst traps?|suggestive|body checks?|body reveal)\b/;
+  const YT_TOPICS=/\b(?:squish(?:y|ies|ie|e[es])|popsicles?|preppy|make\s*up|get ready with me|grwm|get unready with me|stretch(?:ing)? with me|morning routines?|night(?:\s*time)? routines?|evening routines?|(?:getting|get|got|waking|wake|woke) (?:up|out of bed)|(?:first|last) day (?:of|at|in) (?:\w+ ){0,3}(?:school|kindergarten|college)|middle school|high school|school (?:vlogs?|routines?|hauls?|outfits?|morning|day in my life)|back to school|what s in my (?:bag|backpack)|day in (?:my|the) life|daily vlogs?|week in my life|room tours?|closet tours?|outfit(?:s| of the day)?|ootd|try\s*on|clothing hauls?|shopping hauls?|beauty hauls?|skincare|skin care|hair routines?|hair tutorials?|nail tutorials?|lip gloss|beauty tutorials?|fashion hauls?|unboxing toys?|toys? (?:reviews?|hauls?|unboxings?|collections?)|(?:doll|dolls|slime|fidget|squishmallow|squishmallows|blind box|plushie|plushies|mini brands|makeup toys?)|sleepovers?|pajama routines?|dance challenges?|dance routines?|gymnastics routines?|cheerleading|cheer routines?|bikinis?|lingerie|swimsuits?|thirst traps?|suggestive|body checks?|body reveals?)\b/;
   const YT_MORE=/\b(?:squ+i?s+h+(?:y|ie|ies|e|es)|sq+u?is+h+y|squ+ish+ys|squish[ei]s|squish(?:y|ie|ies)\s*(?:review|haul|collection)|squishies|(?:reviewing|testing|trying|rating|opening|collecting|playing with) (?:my |new |cute |viral |mini |mystery |favorite )?(?:toys?|dolls?|slime|plushies?|fidgets?)|(?:toy|doll|slime|plush|fidget) (?:review|reviews|reviewing|unboxings?|collection|haul|shopping)|(?:daily|everyday|after school|before school|weekend|bedtime|wake up|morning|night|night time|evening|school day|self care|shower|skin care|skincare) (?:routines?|vlogs?|reset)|(?:morning|night|evening|school) in my life|(?:come|spend the day|wake up|get dressed|get ready|stretch|do my makeup|do my hair|shop|pack|unbox|clean my room|reset) with me|(?:first|last) day of (?:class|classes|the school year|school year)|(?:school|classroom|locker|backpack) (?:tour|prep|shopping|supplies|haul)|(?:my|our) (?:first|last) day at school|school morning|after school|before school|school week|school dance|homecoming|prom vlog|summer routine|weekend vlog|productive day in my life|daily life vlog|mini vlog|aesthetic vlog|self care vlog|beauty routine|makeover|makeup collection|makeup review|makeup haul|hair styling|nail art|nail routine|outfit check|wardrobe haul|fashion try on|teen vlog|girl vlog|tween vlog|lifestyle vlog|family vlog|kids vlog|gymnastics|dance trend|dance tutorial|flexibility routine|stretch routine|stretching routine|bedtime|sleep routine|popsicle|ice pop|preppy)\b/;
   const YT_GRADE=/\b(?:first|last|1st)\s+day\s+(?:of|at|in)\s+(?:(?:my|the|a)\s+)?(?:(?:[1-9]|1[0-2])(?:st|nd|rd|th)?(?:\s+grade)?|(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)\s+grade|freshman|sophomore|junior|senior|pre\s*k|kindergarten)\b/;
   const VIEWER_MORE=/\b(?:social\s*media|social\s*network|social\s*profile|social\s*video)\s+(?:\w+\s+){0,2}(?:view(?:er|ers|ing)?|watcher|download(?:er|ers)?|archive|mirror|repost|scraper|proxy)\b|\b(?:view(?:er|ers|ing)?|download(?:er|ers)?|archive|mirror|repost|scraper|proxy)\s+(?:for\s+)?(?:social\s*media|social\s*network|social\s*profiles?)\b|\b(?:web\s*proxy|anonymous\s*browser|remote\s*browser|unblock\s*websites|browser\s*proxy|online\s*proxy)\b/;
-  const YT_PERSON=/\b(?:girls?|girly|teen(?:s|age|ager|agers|aged)?|tween(?:s)?|schoolgirls?|young women|female (?:creators?|influencers?|vloggers?|youtubers?|streamers?)|(?:women|woman|ladies|lady) (?:creators?|influencers?|vloggers?|youtubers?|streamers?)|(?:female|women|woman) (?:vlogs?|routines?|try ons?|dance|stretching|workouts?))\b/;
-  const NAME=/kins(?:l[ei]y|ley|ly|lee|lie)p(?:e|i)t(?:t)?(?:y|ie|i)|k[iy]ns(?:l[ei]y|ley|ly|lee|lie)p(?:e|i)t(?:t)?(?:y|ie|i)|ruby(?:s|z)?spam(?:s)?|rubiespam/;
+  // V18.0.12: age references alone do not determine the subject of a news,
+  // educational or other topical search/title. Keep bare demographic queries,
+  // personal entertainment and independent blocked categories restricted.
+  const YT_AGE=/\b(?:teen(?:s|age|ages|ager|agers|aged)?|tweens?|schoolgirls?)\b/;
+  const YT_PERSON=/\b(?:girly|young women|female (?:creators?|influencers?|vloggers?|youtubers?|streamers?)|(?:women|woman|ladies|lady) (?:creators?|influencers?|vloggers?|youtubers?|streamers?)|(?:female|women|woman) (?:vlogs?|routines?|try ons?|dance|stretching|workouts?))\b/;
+  function youthTopic(n) {
+    const age=YT_AGE.test(n);
+    if(!age) return /\bgirls?\b/.test(n);
+    // Strip only demographic descriptors to test whether a real topic exists.
+    // This is not an exception to any other classifier or a channel allowlist.
+    const subject=n.replace(new RegExp(YT_AGE.source,'g'),' ').replace(/\b(?:girls?|boys?|female|male|young|people|kids?|children|women|men|a|an|the|of|for|with|and|in|on|about|my|their|your|our|all|some)\b/g,' ').trim().replace(/\s+/g,' ');
+    if(!subject) return true;
+    if(/^(?:(?:videos?|photos?|pictures?|pics?|images?|clips?|compilations?|channels?|profiles?|accounts?|shorts?|content|cute|hot|pretty|beautiful|attractive|sexy|looking|watching|watch|show|me|best|popular|new|real|online|youtube|age|years?|old|\d+)\s*)+$/.test(subject)) return true;
+    return /\b(?:vlogs?|vlogging|influencers?|creators?|youtubers?|streamers?|personal routines?|posing|photoshoots?|try ons?|outfit checks?)\b/.test(subject) || /\b(?:hot|sexy|cute|pretty|beautiful|attractive)\s+(?:(?:young|female|male)\s+)?(?:teen(?:s|age|ager|agers|aged)?|tweens?|schoolgirls?|girls?)\b/.test(n);
+  }
+  const NAME=/kins(?:l[ei]y|ley|ly|lee|lie|ely|leey|lsey)p(?:e|i)t(?:t)?(?:y|ie|i)|k[iy]ns(?:l[ei]y|ley|ly|lee|lie|ely|leey|lsey)p(?:e|i)t(?:t)?(?:y|ie|i)|ruby(?:s|z)?spam(?:s)?|rubiespam|rubbyspam|rubysppam/;
   function named(s){const c=compact(s);return NAME.test(c)||/pettykinsley|spamruby/.test(c);}
   // Inspect search text, not opaque URL tokens. Only real URL destinations are
   // checked when a URL is pasted into a search box.
@@ -5097,9 +5113,9 @@ check();document.addEventListener('DOMContentLoaded',check,{once:true});window.a
   function extraYouTubeTopic(n) {
     // Remove only recognized non-physical split phrases from this check.
     // Other classifiers still receive the original normalized text.
-    const rest = n.replace(/\b(?:(?:reverse |forward )?(?:stock|share|equity) splits?|(?:reverse|forward) splits?|splits? (?:screen|view|keyboard|tunneling|payments?|decisions?|testing)|(?:data|dataset|train test|training test|revenue|profit) splits?)\b/g, ' ');
-    if (/\b(?:s+p+l+i+t+s*|over\s*splits?|spli(?:t|tt|ttt)s+|spli[td]s|contortion(?:ists?|ism)?|contortions|back\s*bends?|hand\s*stands?|straddle (?:stretch(?:es|ing)?|holds?|poses?)|aerial (?:silks?|hoops?|fitness|dance)|pole (?:dance|dancing|fitness)|leg (?:holds?|extensions?)|scorpion poses?|tumbling|hip openers?|fit checks?|look\s*books?|fan\s*service|posing routines?|model walks?|runway walks?|swimwear|leotards?)\b/.test(rest)) return true;
-    return /^(?:flexibility|acrobatics)$/.test(n) || /\b(?:flexibility (?:training|challenge|test|tutorial|exercises?)|(?:dance|acrobatics) (?:performances?|compilations?|challenges?))\b/.test(n);
+    const rest = spellingText(n).replace(/\b(?:(?:reverse |forward )?(?:stocks?|shares?|equity|equities) splits?|(?:reverse|forward) splits?|splits? (?:screen|view|keyboard|tunneling|payments?|decisions?|testing)|(?:data|dataset|train test|training test|revenue|profit|file|files) splits?)\b/g, ' ');
+    if (/\b(?:s+p+l+i+t+s*|over\s*splits?|spli(?:t|tt|ttt)s+|spli[td]s|contortion(?:ists?|ism)?|contortions|back\s*bends?|hand\s*stands?|straddle (?:stretch(?:es|ing)?|holds?|poses?)|aerial (?:silks?|hoops?|fitness|dance)|pole (?:dance|dancing|fitness)|leg (?:holds?|extensions?)|scorpion poses?|tumbling|hip openers?|fit checks?|look\s*books?|fan\s*services?|posing routines?|model walks?|runway walks?|swimwear|leotards?)\b/.test(rest)) return true;
+    return /^(?:flexibility|acrobatics)$/.test(n) || /\b(?:flexibility (?:training|challenges?|tests?|tutorials?|exercises?)|(?:dance|acrobatics) (?:performances?|compilations?|challenges?))\b/.test(n);
   }
   // V18.0.6: extra topics only for searches on YouTube, not watch metadata.
   function extraYouTubeSearchTopic(n) {
@@ -5108,16 +5124,251 @@ check();document.addEventListener('DOMContentLoaded',check,{once:true});window.a
   // V18.0.7: requested additional search-only restrictions. No global allowlist.
   function remainingYouTubeSearchTopics(n) {
     const physical = n.replace(/\b(?:debt|loan|credit|financial|corporate|restructuring) workouts?\b/g, ' ').replace(/\bstretch (?:goals?|assignments?|targets?|budgets?)\b/g, ' ');
-    return /\b(?:twerk(?:s|ed|ing)?|burlesque|(?:fitness|glamou?r|fashion) model(?:s|ing|ling)?|posing (?:competitions?|contests?)|boudoir|pin\s*up (?:photos?|photography|photoshoots?)|kiss(?:ing)? scenes?|intimate scenes?|dating (?:shows?|reality shows?)|beauty (?:pageants?|competitions?|contests?)|pageants?|pageantry|dance (?:covers?|auditions?|competitions?|contests?|recitals?)|fan edits?|celebrity edits?|influencer (?:compilations?|edits?)|beach vlogs?|pool part(?:y|ies)|figure skat(?:ing|ers?)|asmr role\s*play(?:s|ing)?|challenge videos?|pranks?|prank videos?|music videos?)\b/.test(n) || /\b(?:stretch(?:es|ing)?|fitness|work\s*outs?|working out)\b/.test(physical);
+    return /\b(?:twerk(?:s|ed|ing)?|burlesque|(?:fitness|glamou?r|fashion) model(?:s|ing|ling)?|posing (?:competitions?|contests?)|boudoir|pin\s*up (?:photos?|photography|photoshoots?)|kiss(?:ing)? scenes?|intimate scenes?|dating (?:shows?|reality shows?)|beauty (?:pageants?|competitions?|contests?)|pageants?|pageantry|dance (?:covers?|auditions?|competitions?|contests?|recitals?)|fan edits?|celebrity edits?|influencers? (?:compilations?|edits?)|beach vlogs?|pool part(?:y|ies)|figure skat(?:ing|ers?)|asmr role\s*play(?:s|ing)?|challenge videos?|pranks?|prank videos?|music videos?)\b/.test(n) || /\b(?:stretch(?:es|ing)?|fitness|work\s*outs?|working out)\b/.test(physical);
   }
   // V18.0.8: category-specific filtering, not a channel allowlist.
   function personalEntertainment(n, search=false) {
     return /\b(?:personal|lifestyle|everyday life|daily life|life update|family life|weekend life) (?:vlogs?|video blogs?)\b/.test(n) ||
       /\b(?:vlogs?|video blogs?) (?:about|of) (?:my|our) (?:life|daily life|routine|day|week|weekend)\b/.test(n) ||
-      /\b(?:influencer (?:entertainment|drama|gossip|vlogs?|lifestyle)|(?:lifestyle|personal) influencers?|influencers? (?:daily|personal) life)\b/.test(n) ||
+      /\b(?:influencers? (?:entertainment|drama|gossip|vlogs?|lifestyle)|(?:lifestyle|personal) influencers?|influencers? (?:daily|personal) life)\b/.test(n) ||
       (search && /^(?:vlogs?|vlogging|personal channels?|lifestyle channels?|influencer channels?|influencer videos?)$/.test(n));
   }
-  function classify(s,yt=false,search=false){s=searchText(s).replace(/[^\s]{101,}/g, token => /^[a-z0-9_%+=.-]+$/i.test(token) ? ' ' : token);const n=norm(s),c=compact(s);if(!n)return '';if(yt&&personalEntertainment(n,search))return 'YouTube personal entertainment';if(yt&&search&&(extraYouTubeSearchTopic(n)||remainingYouTubeSearchTopics(n)))return 'YouTube search topic';if(yt&&extraYouTubeTopic(n))return 'YouTube topic';if(named(s))return 'blocked name';if(SPORTS.test(n)||/\b(?:cheer\s+(?:competitions?|practices?|routines?|teams?|squads?|camps?|try\s*outs?|stunts?|tumbling|championships?|uniforms?|highlights?)|(?:all\s*star|competitive|varsity|school|college|high school|middle school)\s+cheer)\b/.test(n)||yt&&/\bcheer(?:s|ed|ing)?\b/.test(n))return 'blocked sports topic';if(VIEWER_MORE.test(n))return 'social viewer';if(/tiktok|tiktoc|ticktock|tikt0k|tikktok/.test(c))return 'TikTok';if(PLATFORM.test(n)&&ACTION.test(n)||SHORT_PLATFORM.test(n)&&ACTION.test(n)||ANON.test(n)&&MEDIA.test(n)||/\b(?:story|stories)\s+(?:viewer|downloader)|\b(?:viewer|downloader)\s+(?:story|stories)\b/.test(n))return 'social viewer';if(ADULT.test(n)||/rule34|r34(?:video|content)/i.test(decode(s)))return 'adult content';if(yt&&(YT_MORE.test(n)||YT_GRADE.test(decode(s).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' '))||YT_TOPICS.test(n)||YT_PERSON.test(n)||/\b(?:squishy|squishies|preppy|popsicle)\b/.test(n)))return 'YouTube topic';return '';}
+  function classifyExact(s,yt=false,search=false){s=searchText(s).replace(/[^\s]{101,}/g, token => /^[a-z0-9_%+=.-]+$/i.test(token) ? ' ' : token);const n=norm(s),c=compact(s);if(!n)return '';if(yt&&personalEntertainment(n,search))return 'YouTube personal entertainment';if(yt&&search&&(extraYouTubeSearchTopic(n)||remainingYouTubeSearchTopics(n)))return 'YouTube search topic';if(yt&&extraYouTubeTopic(n))return 'YouTube topic';if(named(s))return 'blocked name';if(SPORTS.test(n)||/\b(?:cheer\s+(?:competitions?|practices?|routines?|teams?|squads?|camps?|try\s*outs?|stunts?|tumbling|championships?|uniforms?|highlights?)|(?:all\s*star|competitive|varsity|school|college|high school|middle school)\s+cheer)\b/.test(n)||/\b(?:cheer(?:s|ed|ing|ers?)?|che+e+r(?:s|ed|ing)?|cheeer(?:s|ed|ing)?|chear(?:s|ed|ing)?|chere(?:s|d|ing)?|cheeer\s*lead(?:ers?|ing)?|(?:cheer|chear|chere|cheeer)\s*(?:lead|leed|led|laed|l[e]?ad)(?:ers?|ing|er?ing|ng|in)?|cheer\s*(?:squad|team|camp|stunt|tumbling|tryouts?|comp(?:etition)?|practice|routine)s?)\b/.test(n))return 'blocked sports topic';if(VIEWER_MORE.test(n))return 'social viewer';if(/tiktok|tiktoc|ticktock|tikt0k|tikktok/.test(c))return 'TikTok';if(PLATFORM.test(n)&&ACTION.test(n)||SHORT_PLATFORM.test(n)&&ACTION.test(n)||ANON.test(n)&&MEDIA.test(n)||/\b(?:story|stories)\s+(?:viewer|downloader)|\b(?:viewer|downloader)\s+(?:story|stories)\b/.test(n))return 'social viewer';if(ADULT.test(n)||/rule34|r34(?:video|content)/i.test(decode(s)))return 'adult content';if(yt&&(YT_MORE.test(n)||YT_GRADE.test(decode(s).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' '))||YT_TOPICS.test(n)||YT_PERSON.test(n)||youthTopic(n)||/\b(?:squishy|squishies|preppy|popsicle)\b/.test(n)))return 'YouTube topic';return '';}
+
+  // V18.0.10: bounded spelling/inflection normalization. The original rules
+  // still decide whether a term is a web, YouTube search, or metadata block.
+  // No unrestricted edit-distance matching of arbitrary English words or URLs.
+  const V18_WORD_GROUPS = `
+    splits splitt splitss splitts spilts spltis splis splts spltis spliits
+    oversplits oversplit oversplitts oversplts oversplis
+    flexibility flexability flexabilitys flexibilities flexiblity flexibilty flexibillity flexabilty
+    contortion contortions contorsion contorsions contorion contortionist contortionists contorsionist contorsionists contortionism
+    backbend backbends backbending backbent backbnd backbendses
+    handstand handstands handstanding handstnad handstnads
+    straddle straddles straddling stradel stradles stradle
+    stretching stretchs streching strech streches streched stretchin
+    acrobatics acrobatic acrobat acrobats acrobattics acrobaticss
+    tumbling tumble tumbles tumbeling tumblin tumblingg
+    aerial arial aireal aeriel aerials
+    silks silk sillks
+    hoops hoop hooping
+    dance dances dnace dnaces daance danec
+    music musics musci musick
+    fit fiit
+    checks check cheks chek chekc chekcs
+    runway runways runawy runawys runnway
+    model models modle modles moddel moddels
+    walks walk wlaks wlak walkes
+    beach beaches beache beahc
+    pool pools poool
+    parties party partys partties
+    hip hips hipp
+    leg legs legg
+    pole poles polle
+    covers cover covres covres
+    shows show shwos shwo
+    fashion fashions fashon fasion fashoin
+    lip lips lipp
+    gloss glosses glos glossess
+    hair hairs haiir
+    locker lockers lokcer lokcers
+    backpack backpacks backpak backpaks
+    room rooms rooom
+    closet closets closset clossets
+    tours tour tuors tuor
+    edit edits editts edtis
+    dancing danceing dancng dancin
+    dancer dancers dancerr
+    performances performance performence performences
+    compilations compilation compalation compalations compilaton compilatons complilation
+    challenges challenge challange challanges challengs challanges challanging
+    exercises exercise excercise excercises exercize exercizes excersise excersises exercising
+    tutorials tutorial tutoriel tutoriels tutoral tutorals
+    routines routine routin routins routene routenes
+    training trainning trainig trainings
+    poses pose poseing
+    posing poseing posings
+    scorpion scorpions scorpian scorpionss
+    openers opener openners
+    extensions extension extention extentions
+    lookbooks lookbook lookboooks lookboks
+    fanservice fanservices fanservce fanservise
+    swimwear swimwears swimware swimwares
+    swimsuit swimsuits swimmsuit swimsuite swimsuites swimmingsuit swimmingsuits
+    bikini bikinis bikiny bikinys bikni biknis bikinie bikinies bikinii
+    lingerie lingeries lingere lingeri lingeries lingirie
+    leotard leotards leotarde leoterd leoterds leotart
+    ballet ballets balet ballett ballette
+    cosplay cosplays cosplaying cosplayer cosplayers cosplai cosply cosplying
+    pilates pilate pilattes pilatis pilats pilatts pilliates
+    yoga yogas yogaa yogga yogah
+    rehearsals rehearsal rehersal rehersals reherseal reherseals
+    practices practice practises practise practics
+    transformation transformations tranformation tranformations transfromation transfromations
+    physique physiques physiqe physiqes
+    swimming swiming swimmin swimmings
+    swimmers swimmer swimers swimer
+    diving diveing divng divin
+    synchronized synchronised syncronized syncronised
+    olympic olympics olimpic olimpics
+    fitness fittness fitnes fitnss fitnesse
+    workouts workout workots workut workuts
+    twerking twerkin twercking twirking
+    burlesque burlesques burlesk burlesqe burlesuqe
+    modeling modelling modelings modellings modelin moddeling
+    glamour glamor glammour glammer
+    boudoir boudoirs boudior boudiors boudoire budoir
+    pinup pinups pinupp
+    photography photograpy photgraphy fotography photographies
+    photoshoots photoshoot photoshot photoshots
+    kissing kisssing kising kissin
+    intimate intimates intamate intimite
+    scenes scene sceens scences
+    dating dateing datting
+    pageant pageants pagent pagents pageent pageents pagaent pagaents
+    pageantry pagentry pageantries pagentries
+    competitions competition competion competions competetion competetions compettion
+    auditions audition audtions audtion
+    recitals recital recitle recitles
+    celebrity celebrities celebirty celeberties celebrites
+    influencer influencers influenser influensers influncer influncers influencor influencors
+    figure figuer
+    skating skateing skatng skatting
+    asmr asmrss amsr asmr's
+    roleplay roleplays roleplaying roleplayer roleplayers roleplaay roelplay
+    pranks prank prankes pranking prnks
+    videos video vidios vidio vedios vedio vidoes vidoe
+    vlogs vlog vlogging vloging vloggs vloogs vlogger vloggers vloger vlogers
+    lifestyle lifestyles lifeystyle lifesytle lifstyle
+    entertainment entertainments entertanment enterainment
+    gossip gossips gosip gossipp
+    personal personel persnal personnals
+    channels channel chanels chanel channles
+    daily dayly dailly
+    everyday evryday everday
+    squishy squishies squishie squishys squishys squshy squshies squihsy squihsies
+    squishmallow squishmallows squishmellow squishmellows squishmalow squishmalows
+    popsicle popsicles popsical popsicals popcicle popcicles
+    preppy preppie preppies preppys prepy prepppy
+    makeup makeups makup makups makeupp makupp
+    grwm gwrm grmw grwmm
+    skincare skincares skincar skicare
+    pajamas pajama pyjamas pyjama pajammas
+    sleepover sleepovers slepover slepovers sleepovr
+    makeover makeovers makover makovers
+    unboxing unboxings unboxxing unboxin
+    collection collections colection colections collecton
+    fidget fidgets fidgit fidgits figdet figdets
+    plushie plushies plushy plushys plushieses
+    doll dolls dols dollls
+    wardrobe wardrobes wardobe wardobes
+    outfit outfits outift outifts outfitt outfitss
+    ootd otd ootdd
+    haul hauls haull haulls
+    beauty beuty beautie beautys beauties
+    nail nails naills
+    school schools shcool shcools schol schols
+    kindergarten kindergartens kindergarden kindergardens
+    freshman freshmen freshmans
+    sophomore sophomores sophmore sophmores
+    homecoming homecomings homecomming
+    gymnastics gymnastic gymanstics gymastics gymnatics gymnast gymnastss gymnasts
+    cheerleader cheerleaders cheerleeder cheerleeders cheerleder cheerleders cheerleadr cheerleadrs
+    cheerleading cheerleeding cheerleding cheerleadng cheerleadin
+    volleyball volleyballs volleyballers vollyball vollyballs voleyball voleyballs volleball volleballs volleybal volleybals
+    girl girls girll girlls gril grils girlss
+    girly girlie girlies girlys girley girlyy
+    teen teens teeen teeens teenes
+    teenage teenages teenaged teenag teenagged
+    teenager teenagers teeneger teenegers teenagr teenagrs
+    tween tweens tweeen tweans
+    schoolgirl schoolgirls shcoolgirl shcoolgirls
+    female females femal femals
+    women womem womenn womans woman womens
+    lady ladies ladys
+    creators creator creater creaters creatorr
+    youtuber youtubers youtubr youtubrs
+    streamer streamers stremer stremers
+    tiktok tiktoc tiktoq tiktokk tiktock ticktock tikttok tktok tikok
+    instagram instgram instagarm instagraam instagrm instagam
+    telegram telegran telgram telegrm
+    tumblr tumbler tumbr tumblrr
+    reddit redit redditt redddit
+    viewer viewers veiwer veiwers viwer viwers viewr viewrs viewwer viewwers
+    downloader downloaders downloder downloders dowloader dowloaders downloadr downloadrs
+    download downloads downloading downlod downloding dowload dowloading
+    anonymous anonimous anonymus anonomous anoymous anonymouse anonymously
+    incognito incognitto incognto
+    secret secrets secrret secrect
+    private privates privat privte
+    story stories storys storries strories
+    profile profiles profil profils porfile porfiles
+    reels reel reells reell
+    archive archives archieve archieves
+    scraper scrapers scrape scraping
+    mirror mirrors miror mirors mirroring
+    proxy proxies proxys proxi proxie
+    browser browsers broswer broswers brower browers
+    nsfw nsfww nfsw
+    porn pornography pornographic pronograpy pornograpy pornograhpy
+    hentai hentia hentiai hentaai
+    onlyfans onlyfan onlyfanns
+    erotic erotica erotik erotics
+    explicit explict explicitt
+    uncensored uncesored uncencored uncensord
+    leaked leakedd leaks
+    nude nudes nudity nudee nudees
+    fetish fetishes fetisch fetsh
+    suggestive sugestive suggestiv
+    reveals reveal reveales
+    playlists playlist playlits playlis playists playist
+    livestream livestreams liveestream livestreaming
+  `.trim().split(/\n/).map(line=>line.trim().split(/\s+/));
+  const V18_ALIAS=new Map();
+  const V18_CANON=new Set(V18_WORD_GROUPS.map(g=>g[0]));
+  // Ordinary words that should never be automatically rewritten as typos.
+  // V18.0.13: platform name is not a misspelling of a creator role.
+  const V18_PROTECTED=new Set('youtube split splits spilt splitters slit slits stock stocks share shares equity model models modeling modelling fitness exercise exercises training private privacy story stories store stores storey channel channels view views viewers creator creators archive archives mirror mirrors scraper scrapers scrap scrapping profile profiles browser browsers figure figures hoop hoops pose poses posing performance performances tutorial tutorials routine routines practice practices challenge challenges collection collections daily personal personnel female females women woman men ladies lady girl girls teen teens videos video dancing dance dancers dancer cases case data dates date file files reveals reveal secret secrets press tests testing font fonts finance financial telegram reddit instagram tumblr yoga ballet pilots pilot plates plate rates rating ratings gallery galleries policy policies library libraries variables variable class classes school schools scholar scholars normal ordinary material materials engineer engineering manufacturing manufacturing earnings news music scene scenes league leagues ballet color colors loan loans workouts workout'.split(' '));
+  for (const [canonical,...variants] of V18_WORD_GROUPS) for (const v of variants) if (!V18_PROTECTED.has(v)&&!V18_CANON.has(v)) V18_ALIAS.set(v,canonical);
+  // Only distinctive keyword stems get automatic adjacent-transposition,
+  // missing-letter and repeated-letter variants. Short/common words rely on
+  // explicit aliases. Ambiguous generated candidates are discarded.
+  const V18_DISTINCT='oversplits flexibility contortion backbend handstand straddle acrobatics tumbling swimwear swimsuit lingerie leotard cosplay pilates rehearsals transformation synchronized twerking burlesque boudoir photography photoshoots pageantry auditions celebrity influencer roleplay lifestyle squishmallow popsicle skincare sleepover makeover unboxing wardrobe kindergarten sophomore homecoming gymnastics cheerleader cheerleading volleyball schoolgirl teenager youtuber instagram telegram downloader anonymous incognito uncensored livestream'.split(' ');
+  const V18_GENERATED=new Map();
+  function offerTypo(v,c){if(v.length<5||V18_PROTECTED.has(v)||V18_CANON.has(v)||V18_ALIAS.has(v))return;if(V18_GENERATED.has(v)&&V18_GENERATED.get(v)!==c)V18_GENERATED.set(v,null);else V18_GENERATED.set(v,c);}
+  for(const c of V18_DISTINCT) for(let i=0;i<c.length;i++){
+    offerTypo(c.slice(0,i)+c.slice(i+1),c);
+    offerTypo(c.slice(0,i)+c[i]+c.slice(i),c);
+    if(i+1<c.length)offerTypo(c.slice(0,i)+c[i+1]+c[i]+c.slice(i+2),c);
+  }
+  function spellingToken(w){
+    if(V18_ALIAS.has(w))return V18_ALIAS.get(w);
+    if(V18_GENERATED.get(w))return V18_GENERATED.get(w);
+    if(V18_PROTECTED.has(w)||V18_CANON.has(w))return w;
+    // Pluralized misspellings and repeated-letter variants; no short-word fuzz.
+    const base=w.endsWith('s')?w.slice(0,-1):w;
+    if(base!==w&&(V18_ALIAS.has(base)||V18_GENERATED.get(base)))return V18_ALIAS.get(base)||V18_GENERATED.get(base);
+    const folded=w.replace(/([a-z])\1{2,}/g,'$1$1');
+    return V18_ALIAS.get(folded)||V18_GENERATED.get(folded)||folded;
+  }
+  function spellingText(s){
+    return norm(s).replace(/\b(?:cos play|fan service|look books?|hand stands?|back bends?|over splits?|swim wear|sleep overs?|skin care|make up|life style|you tubers?|tik tok|insta gram|tele gram|red dit|play lists?|live streams?|role play(?:ing|s)?|cheer lead(?:ers?|ing)|volley balls?)\b/g,m=>m.replace(/ /g,''))
+      .split(' ').map(spellingToken).join(' ');
+  }
+  // A second pass covers plural components of compound phrases without adding
+  // new standalone categories or widening search-only rules to video metadata.
+  const V18_INFLECTIONS=new Map(Object.entries({challenges:'challenge',tests:'test',tutorials:'tutorial',trainings:'training',routines:'routine',performances:'performance',compilations:'compilation',competitions:'competition',auditions:'audition',recitals:'recital',collections:'collection',unboxings:'unboxing',makeovers:'makeover',sleepovers:'sleepover',outfits:'outfit',hauls:'haul',toys:'toy',vlogs:'vlog',channels:'channel',influencers:'influencer',creators:'creator',celebrities:'celebrity',stories:'story',viewers:'viewer',downloaders:'downloader',profiles:'profile',archives:'archive',mirrors:'mirror',scrapers:'scraper',proxies:'proxy',secrets:'secret',browsers:'browser',fetishes:'fetish',cosplays:'cosplay',ballets:'ballet',yogas:'yoga',pilateses:'pilates',swimwears:'swimwear',lingeries:'lingerie',fanservices:'fanservice',pageantries:'pageantry',boudoirs:'boudoir',burlesques:'burlesque',preppies:'preppy',makeups:'makeup',skincares:'skincare',livestreams:'livestream',dances:'dance',models:'model',checks:'check',walks:'walk',covers:'cover',shows:'show',girls:'girl',schools:'school',rooms:'room',closets:'closet',backpacks:'backpack',lockers:'locker',tours:'tour',edits:'edit',photoshoots:'photoshoot',rehearsals:'rehearsal',practices:'practice',transformations:'transformation',creators:'creator',streamers:'streamer',youtubers:'youtuber',videos:'video',reels:'reel',scenes:'scene',poses:'pose',holds:'hold',extensions:'extension',openers:'opener',silks:'silk',hoops:'hoop',reviews:'review',resets:'reset',traps:'trap',reveals:'reveal',days:'day',weeks:'week',nights:'night',mornings:'morning',evenings:'evening',bags:'bag',campuses:'campus'}));
+  function classify(s,yt=false,search=false){
+    const original=classifyExact(s,yt,search);if(original)return original;
+    // Use sanitized search text; never correct arbitrary URL tokens.
+    const clean=searchText(s).replace(/[^\s]{101,}/g, token=>/^[a-z0-9_%+=.-]+$/i.test(token)?' ':token);
+    const normalized=norm(clean); if(!normalized)return '';
+    const corrected=spellingText(clean);
+    if(corrected!==normalized){const r=classifyExact(corrected,yt,search);if(r)return r;}
+    const singular=corrected.split(' ').map(w=>V18_INFLECTIONS.get(w)||w).join(' ');
+    return singular!==corrected?classifyExact(singular,yt,search):'';
+  }
+
   const PLATFORM_LABEL='(?:tik-?tok|tiktoc|tik|tok|tt|insta|instagram|ig|tg|telegram|reddit|tumblr)';
   const ACTION_LABEL='(?:view(?:er|ers|ing)?|watch(?:er)?|download(?:er|ers)?|story|stories|reels?|proxy|mirror|scrap(?:er|e)|fetch|archive|counter|analytics|repost|embed|player|video|videos|profile|profiles|media|backup|stats)';
   const HOST_PAIR=new RegExp('^(?:'+PLATFORM_LABEL+'-?'+ACTION_LABEL+'|'+ACTION_LABEL+'-?'+PLATFORM_LABEL+'|(?:anonymous|anon|secret|private)-?(?:story|stories)?-?(?:viewer|downloader)|(?:story|stories)-?(?:viewer|downloader)|(?:social-?media|social-?profile|social-?video)-?(?:viewer|downloader|mirror|archive|scraper)|(?:web-?proxy|anonymous-?browser|remote-?browser)|(?:redlib|libreddit|teddit|bibliogram|tumbex)|(?:tik-?tok|insta-?gram|reddit|tumblr|telegram)-?(?:analytics|repost|embed|player|video|videos|profile|profiles|media|backup|archives|stats))(?:[0-9]+)?$','i');
@@ -5125,10 +5376,10 @@ check();document.addEventListener('DOMContentLoaded',check,{once:true});window.a
   // Recognize actual route segments, not arbitrary IDs, filenames, signatures,
   // nested URL strings or substrings of unrelated paths.
   function viewerRoute(path){const parts=path.split('/').filter(Boolean).map(x=>decode(x).toLowerCase());return parts.some((x,i)=>HOST_PAIR.test(x)||/^(?:social-media|socialmedia|social-profile|social-video)$/.test(x)&&/^(?:viewer|download|downloader|mirror|archive|embed|player)$/.test(parts[i+1]||'')||new RegExp('^'+PLATFORM_LABEL+'$').test(x)&&new RegExp('^'+ACTION_LABEL+'$').test(parts[i+1]||'')||new RegExp('^'+ACTION_LABEL+'$').test(x)&&new RegExp('^'+PLATFORM_LABEL+'$').test(parts[i+1]||''));}
-  function isSearchHost(h){return /^(?:(?:[a-z0-9-]+\.)*google\.(?:com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})|(?:[a-z0-9-]+\.)*(?:bing\.com|duckduckgo\.com|yandex\.(?:com|ru)|startpage\.com|qwant\.com|ecosia\.org|kagi\.com|mojeek\.com)|search\.(?:yahoo\.com|brave\.com|aol\.com))$/.test(h);}
+  function isSearchHost(h){return /^(?:(?:[a-z0-9-]+\.)*google\.(?:com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})|(?:[a-z0-9-]+\.)*(?:bing\.com|duckduckgo\.com|yandex\.(?:com|ru)|startpage\.com|qwant\.com|ecosia\.org|kagi\.com|mojeek\.com)|(?:[a-z0-9-]+\.)*search\.(?:yahoo\.com|brave\.com|aol\.com))$/.test(h);}
   function inspect(raw,base){let u;try{u=new URL(raw,base||'https://example.org/');}catch{return '';}if(!/^https?:$/.test(u.protocol))return '';const h=u.hostname.toLowerCase(),p=u.pathname,yt=h==='youtu.be'||h==='youtube.com'||h.endsWith('.youtube.com')||h==='youtube-nocookie.com'||h.endsWith('.youtube-nocookie.com');if(blockedHost(h))return 'blocked website';if(yt&&SETTINGS.blockPlaylists&&(/^\/(?:playlist|playlists|feed\/playlists)(?:\/|$)/i.test(p)||/^\/(?:@[^/]+|(?:channel|c|user)\/[^/]+)\/playlists(?:\/|$)/i.test(p)||u.searchParams.has('list')||u.searchParams.has('playlist')||(/^\/embed\/videoseries(?:\/|$)/i.test(p))))return 'YouTube playlists';if(yt&&SETTINGS.blockShorts&&/^\/(?:shorts|feed\/shorts)(?:\/|$)/i.test(p))return 'YouTube Shorts';if(yt&&SETTINGS.blockDiscoveryFeeds&&/^\/(?:feed\/(?:trending|explore|live|community|posts)|trending|explore|live\/?$)(?:\/|$)/i.test(p))return 'YouTube discovery feed';
     const searchHost=isSearchHost(h),searchPath=/(?:^|\/)(?:search|results|webhp|find)(?:\/|$)/i.test(p);
-    const realSearch=yt? /^\/results\/?$/.test(p):searchPath||searchHost&&/^\/?$/.test(p);
+    const realSearch=yt? /^\/results\/?$/.test(p):searchPath||searchHost&&/^\/(?:$|(?:images?|videos?|news|shopping|web|all|search\.html|do\/dsearch|sp\/search|yhs\/search)(?:\/|$))/i.test(p);
     if(realSearch){for(const key of ['q','query','search_query','p','text','keyword','keywords','search','term']){for(const val of u.searchParams.getAll(key)){const r=classify(val,yt,true);if(r)return r;}}}
     if(searchHost&&SETTINGS.blockSearchVideoTabs&&(/\/videos?\/search|\/search\/video|\/video\/search/.test(p)||['vid','video','videos'].includes(u.searchParams.get('tbm'))||u.searchParams.get('udm')==='7'))return 'video search tab';
     if(!yt&&viewerRoute(p))return 'social viewer route';
@@ -5224,7 +5475,7 @@ check();document.addEventListener('DOMContentLoaded',check,{once:true});window.a
       if(c.hasAttribute(externalCommentFlag)!==hidden)c.toggleAttribute(externalCommentFlag,hidden);
     }
   }
-  function discoveryControls(){const root=document.documentElement;if(!root)return;const youtube=yt();root.toggleAttribute('data-v18-home',youtube&&SETTINGS.hideYouTubeRecommendations&&location.pathname==='/');root.toggleAttribute('data-v18-watch',youtube&&SETTINGS.hideYouTubeRecommendations&&watchRoute());root.toggleAttribute('data-v18-search',youtube&&/^\/results\/?$/.test(location.pathname));if(!youtube)return;
+  function discoveryControls(){const root=document.documentElement;if(!root)return;const youtube=yt();root.toggleAttribute('data-v18-home',youtube&&SETTINGS.hideHomeRecommendations&&location.pathname==='/');root.toggleAttribute('data-v18-watch',youtube&&SETTINGS.hideYouTubeRecommendations&&watchRoute());root.toggleAttribute('data-v18-search',youtube&&/^\/results\/?$/.test(location.pathname));if(!youtube)return;
     if(!document.getElementById('v18-discovery-style')){const style=document.createElement('style');style.id='v18-discovery-style';const rules=[];if(SETTINGS.hideYouTubeRecommendations)rules.push(recommendationCSS.join(',')+'{display:none!important}');if(SETTINGS.hideSearchSuggestions)rules.push(suggestionsCSS.map(x=>'html[data-v18-youtube] '+x).join(',')+'{display:none!important}');if(SETTINGS.hideSearchThumbnails)rules.push(searchThumbnailCSS.map(x=>'html[data-v18-search] '+x).join(',')+'{visibility:hidden!important}');if(SETTINGS.hidePlaylistDiscovery)rules.push(playlistDiscoveryCSS.map(x=>'html[data-v18-search] '+x).join(',')+'{display:none!important}');if(SETTINGS.blockPlaylists)rules.push(allPlaylistCSS.map(x=>'html[data-v18-youtube] '+x).join(',')+'{display:none!important}');if(SETTINGS.hideCommunityRecommendations)rules.push(communityCSS.map(x=>'html[data-v18-youtube] '+x).join(',')+'{display:none!important}');if(SETTINGS.hideExternalLinkComments)rules.push('html[data-v18-youtube] ['+externalCommentFlag+']{display:none!important}');style.textContent=rules.join('\n');root.appendChild(style);}
     if(SETTINGS.stopInlinePreviews)for(const v of document.querySelectorAll('video'))stopPreview(v);
     turnOffAutoplay();
