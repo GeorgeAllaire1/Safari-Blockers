@@ -1,12 +1,36 @@
 // ==UserScript==
 // @name         Safari Combined Blockers - V14.38 + Blocklist Add-on v2.5
 // @namespace    local.safari.combined-blockers
-// @version      1.0.17
+// @version      1.0.18
 // @description  Combined V14.38 (youth-context patch), v2.5, V15, V16, V17 and V18.0.14.
 // @match        *://*/*
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==
+
+// ===== Early exact-domain guard v1.0.18 =====
+// Runs before older blocks; no search or arbitrary URL substring matching.
+(function () {
+  'use strict';
+  const domains = new Set(["afo.li","aidyc.saurik.com","airdroid.com","anbox.io","android-x86.org","anontik.com","anontiktokviewer.com","anonytok.com","anonywatch.com","anydesk.com","apkonline.net","apowermirror.com","appetize.io","bignox.com","bitbar.com","blissos.org","bluestacks.com","browser.lol","browserbase.com","browserless.io","browserling.com","browserstack.com","browsiox.com","browsioz.com","bulkdl.com","checkprofiles.com","citrix.com","claptik.com","cloudemulator.net","commentpicker.com","croxyproxy.com","deskreen.com","exporttok.com","fydeos.io","gameloop.com","gatewayza.com","geelark.com","genymotion.com","gettik.org","getutm.app","ghostt.org","glimtok.com","headspin.io","iodown.com","kasmweb.com","keeptik.com","kobiton.com","lambdatest.com","ldcloud.net","ldplayer.net","letsview.com","littik.com","mac.getutm.app","memuplay.com","mirroring360.com","mobizen.com","mumuglobal.com","mumuplayer.com","musical.ly","musicaldown.com","musicaldown.se","musicallydown.com","now.gg","noxplayer.com","oslink.io","parallels.com","pcloudy.com","peekprofile.com","peektok.com","peektok.net","perfecto.io","phoenixos.com","phonebox.dev","picuki.com","primeos.in","proxmox.com","proxyium.com","proxysite.com","qemu.org","qload.info","realvnc.com","redfinger.com","reeltik.com","remotedesktop.google.com","rustdesk.com","saucelabs.com","savett.cc","savett.co","savett.fun","savett.video","saviodl.com","savviqapp.com","scrcpy.org","seetiktok.com","snapfrom.com","snapsave.onl","snaptik.app","socialtap.dev","spacedesk.net","ssstik.io","ssstik.si","ssstikio.com","ssstikt.ws","stiktokio.com","storiesfly.com","testgrid.io","tightvnc.com","tik-viewer.com","tik.ninja","tik.observer","tik.watch","tikbrowse.com","tikexporter.com","tikfcounter.com","tikghost.ninja","tikiewer.com","tikmate.app","tikpanda.com","tikpeek.net","tiksearch.com","tiksneak.com","tikstat.com","tikstories.com","tiktakplus.com","tiktok.com","tiktok.net","tiktokapis.com","tiktokcdn-eu.com","tiktokcdn-eu.net","tiktokcdn-us.com","tiktokcdn-us.net","tiktokcdn.com","tiktokcdn.net","tiktokio.com","tiktokio.world","tiktokv.com","tiktokv.eu","tiktokv.us","tiktokvapp.com","tiktokviewers.com","tiktokw.eu","tiktokw.us","tikvib.com","tikvib.us.com","tikvibd.com","tikvie.com","tikview.io","tikviewer.com","tikviewer.net","tikviewr.com","tikvoya.com","tikvue.app","tokglance.com","toklab.site","toksearch.com","toktoolset.com","tryadlicio.com","trymypost.com","tt-tools.lolarchiver.com","ttanon.com","ttdownloader.com","ttkdownloader.com","ttkit.org","ttviewer.net","ttwstatic.com","ugphone.com","unfollowcheck.com","urlebird.com","uvnc.com","verifyor.com","vidnice.com","viewifi.com","viewiva.com","viewjo.com","viewoo.co","viewri.com","viewtikstories.com","viewtikstory.com","viewuno.com","viralvideosearch.com","virtualbox.org","vmos.com","vmware.com","vysor.io","watchwithout.com","waydro.id","webproxy.to","winlator.org"]);
+  function blockedHost(host) {
+    const parts = String(host || '').toLowerCase().replace(/\.$/, '').split('.');
+    for (let i = 0; i < parts.length - 1; i++) {
+      if (domains.has(parts.slice(i).join('.'))) return true;
+    }
+    return false;
+  }
+  if (typeof module === 'object' && module.exports) { module.exports = {blockedHost}; return; }
+  if (typeof location === 'undefined' || !/^https?:$/.test(location.protocol) || !blockedHost(location.hostname)) return;
+  function hide() {
+    if (document.documentElement) document.documentElement.style.setProperty('visibility', 'hidden', 'important');
+  }
+  hide();
+  // Do not wait for documentElement or the rest of the combined script.
+  try { location.replace('about:blank'); } catch (e) { try { location.href = 'about:blank'; } catch (_) {} }
+  document.addEventListener('DOMContentLoaded', hide, {once:true});
+})();
+
 
 // ===== V14.38 SCRIPT: YOUTH-CONTEXT PATCH =====
 (function () {
