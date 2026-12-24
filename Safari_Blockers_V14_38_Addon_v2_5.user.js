@@ -6136,3 +6136,2450 @@ check();document.addEventListener('DOMContentLoaded',check,{once:true});window.a
   check(); setInterval(check,750);
 })();
 
+// v1.0.30 — precautionary social-media analytics scope (2026-12-23).
+// Replaces the complete v1.0.29 script; do not append to the old copy.
+// Retail domain + ravewear search + GIF/emote + fem-context search blocker V19 — 2026-12-22
+// Cumulative standalone add-on: paste into existing code without removing other filters.
+// Supersedes earlier standalone V19 or Retail V18 add-ons; duplicates are unnecessary.
+// Run on HTTP(S) pages at document-start, top-level frame, on all sites.
+// No full-URL substring matching. Search text is inspected ONLY on recognized
+// search routes. Existing whole-store blocks are retained intentionally.
+;(() => {
+  'use strict';
+  if (window.top !== window.self) return;
+  const legacyDomains = [
+  "2eros.com",
+  "2xist.com",
+  "3wishes.com",
+  "acaciaswimwear.com",
+  "addicted.es",
+  "adoreme.com",
+  "agentprovocateur.co.uk",
+  "agentprovocateur.com",
+  "aguabendita.com",
+  "andrewchristian.com",
+  "annsummers.com",
+  "aubade.com",
+  "aussiebum.com",
+  "aussiebum.com.au",
+  "babyboofashion.com",
+  "balibras.com",
+  "barcodeberlin.com",
+  "barenecessities.com",
+  "beachbunnyswimwear.com",
+  "beginningboutique.com",
+  "beginningboutique.com.au",
+  "bikiniluxe.com",
+  "bikiniriot.com",
+  "bikinisbybridget.com",
+  "blackboughswim.com",
+  "bluebella.com",
+  "bodyaware.co.uk",
+  "bodyaware.com",
+  "bodycandy.com",
+  "boohoo.com",
+  "boohoo.us",
+  "bordelle.co.uk",
+  "bordelle.com",
+  "boutinela.com",
+  "boutinelosangeles.com",
+  "bouxtavenue.com",
+  "brastop.com",
+  "bravissimo.com",
+  "brazilianbikinishop.com",
+  "btemptd.com",
+  "burntsoul.com",
+  "c-in2.com",
+  "calzedonia.com",
+  "candymanfashion.com",
+  "cellblock13.com",
+  "cellblock13.net",
+  "chantelle.com",
+  "clevermoda.com",
+  "clubllondon.com",
+  "cocksox.com",
+  "coco-de-mer.com",
+  "coquetryclothing.com",
+  "cosabella.com",
+  "cupshe.com",
+  "curvykate.com",
+  "cuup.com",
+  "cyberdog.net",
+  "discolemonade.com",
+  "ditavonteeselingerie.com",
+  "dokidokicos.com",
+  "dollskill.com",
+  "dollswimwear.com",
+  "dreamgirl.com",
+  "dreamgirldirect.com",
+  "e-modusvivendi.com",
+  "eberjey.com",
+  "edgeobeyond.com",
+  "edikted.com",
+  "elomilingerie.com",
+  "ergowear.com",
+  "escante.net",
+  "escollection.es",
+  "etam.co.uk",
+  "etam.com",
+  "everythingbutwater.com",
+  "fantasie.com",
+  "fashionnova.co.uk",
+  "fashionnova.com",
+  "femboybox.com",
+  "femboyoutfit.com",
+  "figleaves.com",
+  "fleurdumal.com",
+  "forplaycatalog.com",
+  "forttroff.com",
+  "frankiesbikinis.com",
+  "fredericks.com",
+  "freedomravewear.com",
+  "freshpair.com",
+  "freyalingerie.com",
+  "garconmodel.com",
+  "garconofficial.com",
+  "glamorise.com",
+  "glitteranddance.com",
+  "gossard.com",
+  "gregghomme.com",
+  "hankypanky.co.uk",
+  "hankypanky.com",
+  "herroom.com",
+  "honeybirdette.com",
+  "honeybirdette.com.au",
+  "honeylove.com",
+  "houseofcb.com",
+  "hunkemoller.com",
+  "iamgia.com",
+  "iedm.com",
+  "iheartraves.co.uk",
+  "iheartraves.com",
+  "internationaljock.com",
+  "intimissimi.com",
+  "jadedldn.com",
+  "jockstrapcentral.com",
+  "joesnyder.com",
+  "journelle.com",
+  "karolina-laskowska.com",
+  "kissmedeadly.co.uk",
+  "knix.ca",
+  "knix.com",
+  "kulanikinis.com",
+  "lasenza.com",
+  "lavieenrose.com",
+  "legavenue.com",
+  "leonisa.com",
+  "lingerie-superstore.com",
+  "lingeriediva.com",
+  "lingeriemart.com",
+  "lingerieoutletstore.co.uk",
+  "lisecharmel.com",
+  "lounge.com",
+  "loungeunderwear.co.uk",
+  "loungeunderwear.com",
+  "lovehoney.co.uk",
+  "lovehoney.com",
+  "lovehoney.com.au",
+  "lspace.com",
+  "lulifama.com",
+  "maaji.co",
+  "maidenform.com",
+  "maisonlejaby.com",
+  "malepower.com",
+  "malibustrings.com",
+  "mapale.com",
+  "marliesdekkers.com",
+  "maskulo.com",
+  "mensuas.co.uk",
+  "mensuas.com",
+  "mensunderwearstore.com",
+  "meshki.co.uk",
+  "meshki.com.au",
+  "meshki.us",
+  "miccostumes.com",
+  "microbikini.com",
+  "microkitten.com",
+  "mikoh.com",
+  "missguided.co.uk",
+  "missguided.com",
+  "modusvivendi.com",
+  "moeflavor.com",
+  "montce.com",
+  "montelleintimates.com",
+  "motelrocks.com",
+  "mr-s-leather.com",
+  "musiclegs.com",
+  "n2nbodywear.com",
+  "nastygal.co.uk",
+  "nastygal.com",
+  "nastypig.com",
+  "natori.com",
+  "negativeunderwear.com",
+  "ohpolly.com",
+  "ongossamer.com",
+  "outcast-clothing.com",
+  "outcastclothing.com",
+  "panache-lingerie.com",
+  "pikanteunderwear.com",
+  "pink.com",
+  "playfulpromises.com",
+  "pourmoi.co.uk",
+  "prettylittlething.com",
+  "prettylittlething.com.au",
+  "prettylittlething.us",
+  "princesspolly.com",
+  "princesspolly.com.au",
+  "pumpunderwear.com",
+  "ravefix.com",
+  "ravewear.co.uk",
+  "ravewear.com",
+  "ravewithmigente.com",
+  "ravewonderland.com",
+  "rolecosplay.com",
+  "romacostume.com",
+  "savagex.co.uk",
+  "savagex.com",
+  "sculptresse.com",
+  "seafolly.com",
+  "seafolly.com.au",
+  "seventilmidnight.com",
+  "shapermint.com",
+  "shop437.com",
+  "shopakira.com",
+  "shopcoquetry.com",
+  "shopcuup.com",
+  "showpo.com",
+  "simone-perele.com",
+  "skims.com",
+  "skiviez.com",
+  "skivvies.com",
+  "sloggi.com",
+  "sockdreams.com",
+  "spicylingerie.com",
+  "studio-pia.com",
+  "supawear.com",
+  "swimsuitsforall.com",
+  "swimwearworld.com",
+  "teamm8.com",
+  "tezenis.com",
+  "thatssofetch.com",
+  "thatssofetch.com.au",
+  "thirdlove.com",
+  "tigermist.com",
+  "tigermist.com.au",
+  "timoteo.net",
+  "triangl.com",
+  "triumph.com",
+  "trueandco.com",
+  "understance.com",
+  "underwearexpert.com",
+  "undiz.com",
+  "uwowocosplay.com",
+  "victoriassecret.co.uk",
+  "victoriassecret.com",
+  "vitaminaswim.com",
+  "vixpaulahermanny.com",
+  "vixswimwear.com",
+  "wacoal-america.com",
+  "wacoal.com",
+  "wearlively.com",
+  "wearpepper.com",
+  "wearpump.com",
+  "whatkatiedid.com",
+  "whitefoxboutique.com",
+  "whitefoxboutique.com.au",
+  "wickedweasel.com",
+  "windsorstore.com",
+  "xdress.co.uk",
+  "xdress.com",
+  "yamamay.com",
+  "yandy.com",
+  "yourparade.com"
+];
+  const additionalRavewearDomains = [
+  "badinka.com",
+  "candycatz.com",
+  "girlscumfirstapparel.com",
+  "glitztheory.com",
+  "hautelinebling.us",
+  "honeiibeth.com",
+  "limeblonde.co.uk",
+  "lytecouture.com",
+  "onestoprave.com",
+  "peridotclothing.com",
+  "ravebaecouture.com",
+  "ravewonderland.shop",
+  "seadragonstudio.com",
+  "shaykawaii.com",
+  "suspexraveoutfits.com",
+  "thelumishop.com"
+];
+  // Dedicated GIF/emote/sticker platforms and selected mixed-media hosts.
+  // Subdomains inherit the block; no generic GIF or emote keyword rule.
+  const gifEmoteDomains = [
+  "7tv.app",
+  "7tv.io",
+  "betterttv.com",
+  "betterttv.net",
+  "emoji.gg",
+  "emotemaker.ai",
+  "emotes.net",
+  "frankerfacez.com",
+  "fstik.app",
+  "getstickerpack.com",
+  "gfycat.com",
+  "gifbin.com",
+  "gifcen.com",
+  "gifcities.org",
+  "gifdb.com",
+  "gifer.com",
+  "gifimage.net",
+  "gifs.alphacoders.com",
+  "gifs.com",
+  "gifsec.com",
+  "giphy.com",
+  "gph.is",
+  "imgflip.com",
+  "imgur.com",
+  "klipy.com",
+  "makeagif.com",
+  "myemotes.io",
+  "reactiongifs.com",
+  "redgifs.com",
+  "sticker.ly",
+  "stickers.cloud",
+  "stickers.wiki",
+  "tenor.com",
+  "tenor.googleapis.com",
+  "twitchemotes.com"
+];
+  // Whole-platform restrictions requested for creator profiles.
+  const creatorProfileDomains = [
+  // Creator memberships, tips and fan subscriptions
+  "admireme.vip",
+  "boosty.to",
+  "buymeacoffee.com",
+  "ci-en.jp",
+  "ci-en.net",
+  "fanbox.cc",
+  "fancentro.com",
+  "fanfix.io",
+  "fanhouse.app",
+  "fansly.com",
+  "fanspicy.com",
+  "fantia.jp",
+  "fanvue.com",
+  "fourthwall.com",
+  "gumroad.com",
+  "justfor.fans",
+  "justforfans.com",
+  "ko-fi.com",
+  "liberapay.com",
+  "loyalfans.com",
+  "manyvids.com",
+  "onlyfans.com",
+  "passes.com",
+  "patreon.com",
+  "patreonusercontent.com",
+  "subscribestar.adult",
+  "subscribestar.com",
+  "throne.com",
+  "throne.me",
+  "unifans.io",
+  "unlockd.me",
+  // Creator profile hubs and link-in-bio pages
+  "allmylinks.app",
+  "allmylinks.com",
+  "beacons.ai",
+  "bento.me",
+  "bio.link",
+  "bio.site",
+  "campsite.bio",
+  "carrd.co",
+  "direct.me",
+  "hoo.be",
+  "link.me",
+  "linkbio.co",
+  "linkfly.to",
+  "linkin.bio",
+  "linkpop.com",
+  "linkr.bio",
+  "linktr.ee",
+  "linktree.com",
+  "lnk.bio",
+  "milkshake.app",
+  "msha.ke",
+  "pensight.com",
+  "pillar.io",
+  "snipfeed.co",
+  "snipfeed.com",
+  "solo.to",
+  "stan.store",
+  "taplink.at",
+  "taplink.cc",
+  "tr.ee",
+  "zaap.ai",
+  // Artist, cosplay, commission and character profile communities
+  "artfight.net",
+  "booth.pm",
+  "commishes.com",
+  "cosplay.com",
+  "cosplayisland.co.uk",
+  "deviantart.com",
+  "furaffinity.net",
+  "inkbunny.net",
+  "newgrounds.com",
+  "pixiv.net",
+  "pximg.net",
+  "skeb.jp",
+  "sofurry.com",
+  "sofurry.net",
+  "toyhou.se",
+  "vgen.co",
+  "weasyl.com",
+  "worldcosplay.net",
+  "ych.commishes.com"
+];
+  // V14: public creator lookup and TikTok analytics platforms.
+  const tiktokAnalyticsDomains = [
+  "tik.observer",
+  "creatorsaver.com",
+  "tikview.io",
+  "exolyt.com",
+  "finder.tikmatrix.com",
+  "tikghost.com",
+  "modash.io",
+];
+  // V15: dedicated browser-based web proxy services (whole hostname).
+  const webProxyDomains = [
+    'aproxy.com', 'croxy.com', 'weboproxy.com', 'blockaway.com',
+    'blockaway.io', 'proxysite.com', 'proxfree.com', 'croxyproxy.com',
+    'webproxysite.com', 'proxyorb.com'
+  ];
+  // V16: publicly advertised social story, live, repost and profile tools.
+  const socialViewerDomains = [
+  "incogstory.com",
+  "viewoo.co",
+  "anonytok.com",
+  "tikvue.app",
+  "viewari.com",
+  "slmtik.com",
+  "storiesfly.com",
+  "viewri.com",
+  "tiksavehd.com",
+  "vieweno.com",
+  "viewjo.com",
+  "repostpro.app",
+  "tikstoriesviewer.com",
+  "socialtap.dev",
+  "repostview.com",
+  "peektok.net",
+  "tokghost.com",
+  "tikmonitor.com",
+  "tikexporter.com",
+  "tikstat.com",
+  "ttrepost.com",
+  "sneakstory.com",
+  "tiklora.com",
+  "tokgoon.com",
+  "tiksneak.com",
+  "pvgram.com",
+  "radiorobin.online",
+  "peekghost.com",
+  "incogram.com",
+  "checkrecent.com",
+  "anonypeek.com",
+  "igstoryviewers.com",
+  "storylurk.com"
+];
+  // V17: all unique domains from the supplied Safari v1.0.22 additions.
+  const safariViewerAdditions = [
+    "autorecordlive.com",
+    "cleartok.io",
+    "clipcat.ai",
+    "clipssaver.com",
+    "creaswipe.com",
+    "creatok.ai",
+    "cringe.seitan-ayoub.lol",
+    "cringe.whatever.social",
+    "cuekoo.com",
+    "curator.io",
+    "ddtik.com",
+    "dotplays.com",
+    "downswift.com",
+    "droptik.app",
+    "dwtiktok.com",
+    "elfsight.com",
+    "embedsocial.com",
+    "endless.app",
+    "fanpagekarma.com",
+    "fastmoss.com",
+    "feedrama.com",
+    "feedsortr.com",
+    "flockler.com",
+    "getfvid.io",
+    "getindevice.com",
+    "gettiktoktools.com",
+    "hicreator.ai",
+    "hooktrend.com",
+    "idsnoop.com",
+    "ilovesocials.com",
+    "instabatch.net",
+    "juicer.io",
+    "kalodata.com",
+    "linkrena.com",
+    "livearchives.tv",
+    "liverec.io",
+    "livevods.com",
+    "lovetik.app",
+    "lovetik.com",
+    "mavekite.com",
+    "meetsift.com",
+    "meka.im",
+    "motionreel.app",
+    "musicaldown.net",
+    "musicaldown.org",
+    "muteview.com",
+    "omar-thing.site",
+    "on4t.com",
+    "onlinetik.com",
+    "outlierfeed.com",
+    "parsly.to",
+    "peekdapp.com",
+    "peekdeek.com",
+    "peekium.com",
+    "petdii.com",
+    "postsorter.in",
+    "pounce.so",
+    "poviai.com",
+    "proxitok.belloworld.it",
+    "proxitok.lunar.icu",
+    "proxitok.pabloferreiro.es",
+    "proxitok.privacy.com.de",
+    "proxitok.privacydev.net",
+    "proxitok.pussthecat.org",
+    "proxitok.r4fo.com",
+    "repostviewer.com",
+    "rewatchlive.com",
+    "rewatchstream.com",
+    "savesfrom.com",
+    "savetik.cc",
+    "savetik.pro",
+    "savetik.tools",
+    "savevidr.com",
+    "searchtok.app",
+    "shadowly.app",
+    "shoplus.net",
+    "smaptik.com",
+    "snapsave.fit",
+    "snaptik.fi",
+    "snaptik.kim",
+    "snaptik.nl",
+    "snaptiktk.com",
+    "snaptikz.com",
+    "snaptok.org",
+    "snapwidget.com",
+    "sociablekit.com",
+    "socialhunt.co",
+    "sortbuddy.com",
+    "sortfeed.app",
+    "sortfeed.com",
+    "sortfeed.io",
+    "sortflare.com",
+    "sortviral.com",
+    "spybroski.com",
+    "sticktock.com",
+    "storiesowl.com",
+    "stream-record.com",
+    "streamarchive.io",
+    "streamrecorder.io",
+    "taggbox.com",
+    "themineworks.com",
+    "tik.black",
+    "tik.fail",
+    "tik4dl.com",
+    "tikdown.com",
+    "tikdown.work",
+    "tikdownloader.io",
+    "tikface.com",
+    "tikfast.app",
+    "tikloapp.com",
+    "tiklocker.com",
+    "tiklook.com",
+    "tiklooker.com",
+    "tikmate.cc",
+    "tikmate.io",
+    "tikmate.org",
+    "tikmint.com",
+    "tiknomark.com",
+    "tikpink.com",
+    "tikradar.io",
+    "tikrec.com",
+    "tikrip.com",
+    "tiksav.app",
+    "tikstory.net",
+    "tikstoryview.com",
+    "tikstoryviewer.app",
+    "tiktok.wpme.pl",
+    "tiktoker.io",
+    "tiktoklivearchive.com",
+    "tiktokstalker.com",
+    "tiktokstory.app",
+    "tiktokuserfinder.com",
+    "tiktosry.com",
+    "tikvidly.com",
+    "tikviewer.org",
+    "tikviz.com",
+    "tikwm.com",
+    "tikytoky.com",
+    "tkbr.site",
+    "tkrec.com",
+    "tkstreamarchive.com",
+    "tocwave.com",
+    "tok.adminforge.de",
+    "tok.artemislena.eu",
+    "tok.habedieeh.re",
+    "tokconnect.com",
+    "tokgetter.com",
+    "tokliverecorder.com",
+    "toklookup.click",
+    "tokrows.com",
+    "toksorter.com",
+    "tokviewer.app",
+    "tokviewer.net",
+    "tokviewr.com",
+    "trendstalkr.com",
+    "tt.opnxng.com",
+    "ttanonviewer.com",
+    "ttliverec.com",
+    "ttlookup.com",
+    "ttok.com",
+    "ttokviewer.com",
+    "ttpeek.com",
+    "ttviewer.app",
+    "ttviewer.com",
+    "ttviewer.org",
+    "unfollowly.leadifykit.com",
+    "urlebirdd.com",
+    "usesortlens.com",
+    "videosavedownload.com",
+    "vidpull.top",
+    "viewanonymous.com",
+    "viewrii.com",
+    "walls.io",
+    "www-savefrom.com",
+    "www-savefrom.net",
+    "xaller.com",
+    "y2saverpro.com"
+  ];
+  // V18: extra proxy, proxy-directory and remote-browser candidate domains.
+  // Some historical aliases are precautionary and may no longer operate.
+  const expandedProxyDomains = [
+    "4everproxy.com",
+    "anonymizer.com",
+    "anonymouse.org",
+    "anyproxy.site",
+    "blewpass.com",
+    "browserling.com",
+    "browserproxy.io",
+    "dontfilter.us",
+    "filterbypass.me",
+    "freeproxy.win",
+    "hide.me",
+    "hidefromyou.com",
+    "hidemy.name",
+    "hidemyass.com",
+    "hidester.com",
+    "hyperbeam.com",
+    "kproxy.com",
+    "megaproxy.com",
+    "navegasinley.com",
+    "proxify.com",
+    "proxy-list.download",
+    "proxyboost.net",
+    "proxyfreeonly.com",
+    "proxyium.com",
+    "proxyium.net",
+    "proxymule.com",
+    "proxysite.one",
+    "proxysite.site",
+    "shifter.io",
+    "siteproxy.ai",
+    "trickybird.com",
+    "unblocksit.es",
+    "unblocksite.org",
+    "unblockwebsites.com",
+    "vpn.now",
+    "vpnbook.com",
+    "vpnproxy.com",
+    "webproxy.net",
+    "webproxy.to",
+    "whoer.net",
+    "zend2.com"
+];
+  // V19: screened proxy-related hostname subset of HaGeZi's DNS bypass list.
+  // Source: https://github.com/hagezi/dns-blocklists/blob/main/wildcard/doh-vpn-proxy-bypass-onlydomains.txt
+  // Snapshot: 2026-12-22 15:17 UTC; source blob 0ba60124ab610230b48c53a638a573d5b641491d.
+  // Source data license: GNU GPL v3; https://github.com/hagezi/dns-blocklists/blob/main/LICENSE
+  // Modified: hostname screening, path-only exceptions and parent-domain deduplication.
+  // Not a verified list of exclusively browser-based proxies; commercial proxy sites
+  // and proxy directories are intentionally included. No new search patterns.
+  const hageziProxyDomains = [
+    "123goproxy.com",
+    "123proxy.app",
+    "123proxy.biz",
+    "123proxy.me",
+    "1proxy.de",
+    "1proxy.in",
+    "2proxy.de",
+    "3proxy.de",
+    "3proxy.us",
+    "4proxy.de",
+    "8proxy.com",
+    "911proxy.com",
+    "922proxy.com",
+    "abcproxy.com",
+    "aceproxy.com",
+    "adfreeproxy.com",
+    "adultproxy.men",
+    "africaproxies.com",
+    "ahproxy.com",
+    "alienproxies.com",
+    "aliveproxies.com",
+    "aliveproxy.com",
+    "alltheproxies.com",
+    "anonwebproxy.com",
+    "anonymizing-proxy.digitalcourage.de",
+    "anonymizing.com",
+    "anonymizing.net",
+    "anonymous-proxies.net",
+    "anonymous-proxy-servers.net",
+    "anonyproxy.biz",
+    "approachproxy.xyz",
+    "arenaproxy.xyz",
+    "assuranceproxy.xyz",
+    "atozproxy.com",
+    "bartproxies.com",
+    "best-proxy.com",
+    "bestproxy.xyz",
+    "blankproxies.co.uk",
+    "blankproxy.xyz",
+    "blueproxy.org",
+    "boltunblocker.com",
+    "boomproxy.com",
+    "bramka-proxy.pl",
+    "brazilproxy.com",
+    "britishproxy.com",
+    "broadproxy.xyz",
+    "bromineproxy.netlify.app",
+    "busyproxy.net",
+    "buypersonalproxy.com",
+    "checkproxy.top",
+    "cocoproxy.com",
+    "cool-proxy.net",
+    "coproxy.io",
+    "coverproxy.com",
+    "covertproxy.com",
+    "crownproxy.com",
+    "croxproxy.online",
+    "croxy-proxy.com",
+    "croxyproxy.app",
+    "croxyproxy.best",
+    "croxyproxy.cc",
+    "croxyproxy.co.in",
+    "croxyproxy.com.in",
+    "croxyproxy.id",
+    "croxyproxy.my.id",
+    "croxyproxy.net",
+    "croxyproxy.rocks",
+    "croxyproxy.vip",
+    "croxyproxy1.id",
+    "croxyproxys.com",
+    "dailyproxylist24.blogspot.com",
+    "dark-proxy.ru",
+    "datumproxy.com",
+    "ddproxy.xyz",
+    "deproxyserver.com",
+    "devbyproxy.com",
+    "dir-proxy.org",
+    "droxyproxy.com",
+    "dutchproxy.nl",
+    "dyproxy.com",
+    "electricproxy.xyz",
+    "elevenproxy.pro",
+    "enproxy.com",
+    "enterproxy.xyz",
+    "entranceproxy.xyz",
+    "entryproxy.xyz",
+    "es-proxy.com",
+    "eurproxy.com",
+    "evoproxy.net",
+    "fastieproxy.com",
+    "fastproxy-sj0.pages.dev",
+    "fastproxy.nl",
+    "fastproxy.org",
+    "fastproxy.win",
+    "fastproxynetwork.com",
+    "fastusaproxy.com",
+    "fiberproxy.com",
+    "fiberproxy.mobi",
+    "fiberproxy.us",
+    "fiboproxy.com",
+    "fineproxy.org",
+    "fishproxy.com",
+    "fixproxy.com",
+    "flameproxies.com",
+    "fproxy.net",
+    "frankproxy.xyz",
+    "free-proxy.cz",
+    "free-proxyserver.com",
+    "free-proxysite.com",
+    "free-webproxy.com",
+    "freeanonymousproxy.net",
+    "freedomproxy.com",
+    "freeproxy.ca",
+    "freeproxy.io",
+    "freeproxy.me",
+    "freeproxy.top",
+    "freeproxy.world",
+    "freeproxyaccess.com",
+    "freeproxydb.com",
+    "freeproxylist.online",
+    "freeproxylist.ru",
+    "freeproxyupdate.com",
+    "freeproxyweb.net",
+    "freeruproxy.ink",
+    "freevideoproxy.com",
+    "freewebproxy.eu",
+    "geekproxy.com",
+    "german-proxy.de",
+    "getfreeproxy.com",
+    "getproxylist.com",
+    "ghostproxies.net",
+    "giantproxy.xyz",
+    "go2proxy.com",
+    "gotoproxy.com",
+    "gratisproxy.nl",
+    "greenproxy.net",
+    "happ-proxy.biz",
+    "happproxya.com",
+    "headproxy.com",
+    "hermesproxies.com",
+    "heroproxy.com",
+    "hexproxy.com",
+    "hideproxy.me",
+    "hiproxy.net",
+    "hit-proxy.com",
+    "hitproxy.homes",
+    "hitproxy.org",
+    "holyunblocker.imsorryeveryfollowme.com",
+    "holyunblocker.org",
+    "homeproxy.com",
+    "homeproxy.net",
+    "hotstarproxy.com",
+    "hydraproxy.com",
+    "incastproxy.com",
+    "indiaproxy.win",
+    "inertproxy.online",
+    "infiniproxy.com",
+    "invisiproxy.com",
+    "ipnproxy.com",
+    "iproxy.blog",
+    "iproxy.lol",
+    "ipunblock.com",
+    "ipunblocker.com",
+    "itproxy.top",
+    "iwantproxy.com",
+    "iwebproxy.com",
+    "juproxy.com",
+    "kproxy.asia",
+    "kproxy.in",
+    "liftproxy.xyz",
+    "limitlessproxy.com",
+    "lisproxy.com",
+    "list.proxyloom.com",
+    "liveproxies.org",
+    "liveproxieshq.com",
+    "locaproxy.com",
+    "lokiproxy.com",
+    "luminaproxy.com",
+    "lumiproxy.com",
+    "marsproxies.com",
+    "masterproxy-proxy.github.io",
+    "megaproxylist.net",
+    "monsterproxy.online",
+    "muchproxy.com",
+    "muproxy.org",
+    "my-proxy.com",
+    "myip-proxy.info",
+    "myliveproxies.com",
+    "myproxy.ca",
+    "myproxy.help",
+    "myproxy.lol",
+    "myproxy.name",
+    "myproxysite.org",
+    "mywebproxy.in",
+    "mywebproxy.net",
+    "myworkproxy.org",
+    "nano-proxy.github.io",
+    "nanoproxy.com",
+    "naproxy.com",
+    "nebulaproxy.io",
+    "newproxylist.net",
+    "nexproxys.com",
+    "nexusproxy.h4ck.me",
+    "nexusproxy.shop",
+    "ninjaproxy.co.uk",
+    "noproxy.top",
+    "notaproxy.xyz",
+    "notifyproxies.org",
+    "novproxy.com",
+    "olympicproxy.net",
+    "omegaproxy.com",
+    "onlineanonymizer.com",
+    "onlineproxy.co",
+    "onlineproxy.eu",
+    "onlineproxy.io",
+    "onlineproxy.org",
+    "onlineproxy.us",
+    "openproxy.space",
+    "openproxylist.com",
+    "owlproxy.com",
+    "papaproxy.net",
+    "pbproxy.red",
+    "peekproxy.com",
+    "perlproxy.com",
+    "phproxysite.org",
+    "piaproxy.net",
+    "pinguproxy.com",
+    "piproxies.com",
+    "piraproxy.org",
+    "pixieproxy.com",
+    "plainproxies.com",
+    "platinumunblocker.com",
+    "playproxy.com",
+    "premiumproxy.net",
+    "primeproxy23.info",
+    "privacyproxy.xyz",
+    "privateproxy.me",
+    "privateproxyreviews.com",
+    "protectproxy.org",
+    "proxies.center",
+    "proxies.sx",
+    "proxy-123.com",
+    "proxy-bypass.com",
+    "proxy-cheap.com",
+    "proxy-creator-shadow-browser-1.duckdns.org",
+    "proxy-creator-shadow-browser-2.duckdns.org",
+    "proxy-creator-shadow-browser-3.duckdns.org",
+    "proxy-german.de",
+    "proxy-list.org",
+    "proxy-seller.com",
+    "proxy-seller.io",
+    "proxy-site.com",
+    "proxy-site.net",
+    "proxy-store.com",
+    "proxy-tools.com",
+    "proxy-works.com",
+    "proxy-youtube.com",
+    "proxy-zone.net",
+    "proxy.am",
+    "proxy.cc",
+    "proxy.com.de",
+    "proxy.gd",
+    "proxy.nu",
+    "proxy.org",
+    "proxy.red",
+    "proxy.rocks",
+    "proxy.sx",
+    "proxy.vin",
+    "proxy.yt",
+    "proxy0101.com",
+    "proxy2u.net",
+    "proxy4free.com",
+    "proxy4free.me",
+    "proxy5.net",
+    "proxy62.com",
+    "proxyadult.org",
+    "proxyan.net",
+    "proxyarab.com",
+    "proxybase.org",
+    "proxybench.net",
+    "proxybits.com",
+    "proxybox.ru",
+    "proxybreeze.com",
+    "proxybros.com",
+    "proxybrowser.app",
+    "proxybrowser.github.io",
+    "proxybrowser.org",
+    "proxybrowser.xyz",
+    "proxybrowsing.com",
+    "proxybuss.com",
+    "proxycell.app",
+    "proxycheck.top",
+    "proxycloud.net",
+    "proxycloyd.com",
+    "proxycompass.com",
+    "proxycreator-shadowbrowser.f5.si",
+    "proxycroxy.site",
+    "proxycroxyid.id",
+    "proxydb.net",
+    "proxydetect.online",
+    "proxydize.com",
+    "proxydrop.com",
+    "proxydude.faith",
+    "proxydude.xyz",
+    "proxyduo.com",
+    "proxyearn.com",
+    "proxyelite.info",
+    "proxyempire.io",
+    "proxyen.com",
+    "proxyer.net",
+    "proxyeum.com",
+    "proxyfort.com",
+    "proxyfree.org",
+    "proxygate.com",
+    "proxygate.net",
+    "proxygeo.com",
+    "proxygizlen.com",
+    "proxygratis.id",
+    "proxyguide.net",
+    "proxyhash.net",
+    "proxyheat.xyz",
+    "proxyheaven.io",
+    "proxyhub.me",
+    "proxyisp.com",
+    "proxyist.com",
+    "proxyium.com.in",
+    "proxyium.org",
+    "proxyiumi.com",
+    "proxyjet.io",
+    "proxykuy.com",
+    "proxylib.com",
+    "proxylif.com",
+    "proxylift.com",
+    "proxylister.com",
+    "proxylistpro.com",
+    "proxylists.org",
+    "proxylite.com",
+    "proxylite.tech",
+    "proxyload.net",
+    "proxylokky.com",
+    "proxymaster.help",
+    "proxymaster.me",
+    "proxymesh.com",
+    "proxymgr.com",
+    "proxymint.click",
+    "proxymist.com",
+    "proxymonster.sale",
+    "proxynet.tech",
+    "proxypal.net",
+    "proxypartner.yiaitool.com",
+    "proxypatch.com",
+    "proxyproxy.net",
+    "proxypy.org",
+    "proxyrack.com",
+    "proxyrepublic.com",
+    "proxyrise.com",
+    "proxyroxy.net",
+    "proxys.io",
+    "proxysan.info",
+    "proxyscope.com",
+    "proxyscrape.com",
+    "proxyscraper.net",
+    "proxyscraper.org",
+    "proxysellerhome.com",
+    "proxyserver.co.in",
+    "proxyshade.com",
+    "proxyshare.app",
+    "proxyshare.com",
+    "proxysite.cc",
+    "proxysite.page",
+    "proxysite.pro",
+    "proxysite.us",
+    "proxysitelist.net",
+    "proxysneak.com",
+    "proxysocket.learntechnologyapp.com",
+    "proxyspace.pro",
+    "proxyspace.pro.cdn.cloudflare.net",
+    "proxyssl.org",
+    "proxystride.com",
+    "proxysupply.com",
+    "proxysurfing.org",
+    "proxytime.net",
+    "proxytitan.com",
+    "proxytrue.xyz",
+    "proxyts.com",
+    "proxyunblocker.net",
+    "proxyway.com",
+    "proxyweb.com.es",
+    "proxywindow.com",
+    "proxywing.com",
+    "proxywizz.com",
+    "proxyz.online",
+    "proxyzen.net",
+    "prproxy.pro",
+    "pubproxy.com",
+    "pupilproxy.com",
+    "pyproxy.com",
+    "qproxy.com",
+    "quickproxies.com",
+    "quickproxy.org",
+    "rackproxies.com",
+    "rapidproxy.io",
+    "rapidproxy.org",
+    "rctproxy-shadow10.easterndns.com",
+    "rctproxy-shadow11.easterndns.com",
+    "rctproxy-shadow12.easterndns.com",
+    "rctproxy-shadow13.easterndns.com",
+    "rctproxy-shadow14.easterndns.com",
+    "rctproxy-shadow15.easterndns.com",
+    "rctproxy-shadow7.easterndns.com",
+    "rctproxy-shadow8.easterndns.com",
+    "rctproxy-shadow9.easterndns.com",
+    "redproxy.pw",
+    "registeredproxy.com",
+    "rhmproxy.com",
+    "rhproxy.kozow.com",
+    "roundproxies.com",
+    "rushproxy.com",
+    "rushproxy.io",
+    "sableproxy.com",
+    "safeproxy.app",
+    "safeunblock.com",
+    "schoolwebproxy.com",
+    "secretproxy.org",
+    "securewebproxy.net",
+    "shuttleproxy.com",
+    "sitesunblocked.com",
+    "siteunblock.org",
+    "siteunblock.xyz",
+    "siteunblocked.club",
+    "siteunblocked.space",
+    "siteunblocked.xyz",
+    "slashproxies.io",
+    "smartproxy.ai",
+    "smartproxy.com",
+    "smartproxy.org",
+    "smartsproxy.cloud",
+    "snowproxy.com",
+    "solidproxy.net",
+    "sparkproxy.io",
+    "sputnikproxy.com",
+    "spyderproxy.com",
+    "ssl-proxy.my-addr.com",
+    "sslprivateproxy.com",
+    "sslproxies.net",
+    "sslproxy.us",
+    "sslsecureproxy.com",
+    "sslunblocker.com",
+    "stayproxy.com",
+    "stormproxies.com",
+    "suniproxy.com",
+    "superbproxy.com",
+    "superjumpproxy.app",
+    "tempoproxy.com",
+    "temproxy.com",
+    "thebestestproxyever.bid",
+    "thebestproxy.info",
+    "theproxies.net",
+    "theproxy.bz",
+    "theproxy.cc",
+    "theproxy.club",
+    "theproxy.dev",
+    "theproxy.fun",
+    "theproxy.help",
+    "theproxy.ink",
+    "theproxy.io",
+    "theproxy.lol",
+    "theproxy.red",
+    "theproxy.vip",
+    "theproxy.work",
+    "theproxy2.biz",
+    "theproxy2.cc",
+    "theproxy2.com",
+    "theproxy2.org",
+    "theproxya.org",
+    "theproxyer.com",
+    "theproxygon.com",
+    "theproxyguide.com",
+    "threeproxy.net",
+    "totallynotaproxy.com",
+    "totallynotaproxy.info",
+    "totallynotaproxy.org",
+    "tproxy.ink",
+    "tproxy.mom",
+    "tproxy.monster",
+    "tproxyru.live",
+    "trialproxy.com",
+    "trueproxy.com",
+    "trustedproxies.com",
+    "tryliveproxies.com",
+    "ugfd-proxy-offical.vercel.app",
+    "uk-proxy.co.uk",
+    "ultrafastproxy.com",
+    "ultraproxy.biz",
+    "ultraproxy.shop",
+    "unblock-a.com",
+    "unblock-b.com",
+    "unblock-c.com",
+    "unblock-d.com",
+    "unblock-it.com",
+    "unblock-me.org",
+    "unblock-proxy.com",
+    "unblock-us.com",
+    "unblock-x.com",
+    "unblock.it",
+    "unblock2.pw",
+    "unblock2.site",
+    "unblock2.space",
+    "unblock2.xyz",
+    "unblockanything.com",
+    "unblockd.org",
+    "unblocked-7s1uththth.vercel.app",
+    "unblocked.africa",
+    "unblocked.asia",
+    "unblocked.biz",
+    "unblocked.buzz",
+    "unblocked.cloud",
+    "unblocked.help",
+    "unblocked.id",
+    "unblocked.love",
+    "unblocked.racing",
+    "unblocked.soy",
+    "unblocked.surf",
+    "unblocked2.cc",
+    "unblocked2.download",
+    "unblocked2.party",
+    "unblocked2.vip",
+    "unblocked4.me",
+    "unblocked5.com",
+    "unblockedbrowser.com",
+    "unblockedme.com",
+    "unblockedonline.net",
+    "unblockedproxy.us",
+    "unblockedschool.com",
+    "unblockedsite.club",
+    "unblockedsite.fun",
+    "unblockedsite.info",
+    "unblockedsite.net",
+    "unblockedsite.xyz",
+    "unblockedsites.org",
+    "unblocker.cc",
+    "unblocker.net",
+    "unblocker.netlify.app",
+    "unblockit.app",
+    "unblockit.club",
+    "unblockit.foo",
+    "unblockit.ltd",
+    "unblockit.onl",
+    "unblockit.pages.dev",
+    "unblockit.pro",
+    "unblockit.rsvp",
+    "unblockit.uno",
+    "unblockitnow.com",
+    "unblockmate.com",
+    "unblockmywebsite.com",
+    "unblockpro.app",
+    "unblockprox.com",
+    "unblockproxy.win",
+    "unblocks.net",
+    "unblocksite.biz",
+    "unblocksite.pw",
+    "unblocksite.space",
+    "unblocksites.co.uk",
+    "unblocksites.online",
+    "unblocksites.org",
+    "unblocksocialmedia.com",
+    "unblockway.com",
+    "unblockweb.biz",
+    "universityproxy.net",
+    "unknownproxies.com",
+    "unknownproxy.com",
+    "updatedproxies.com",
+    "uproxy.casa",
+    "uproxy.help",
+    "uproxy.io",
+    "uproxy.me",
+    "uproxy.online",
+    "uproxy.soy",
+    "uproxy.vip",
+    "uproxy.xyz",
+    "uproxy2.com",
+    "uproxy2.org",
+    "usa-proxy.org",
+    "usawebproxy.com",
+    "usawebproxy.net",
+    "userproxy.com",
+    "uswebproxy.com",
+    "utopiaunblocker.crabdance.com",
+    "vbox-proxy.netlify.app",
+    "vbox-proxy.vercel.app",
+    "vextuproxy.cloud",
+    "videoproxy.site",
+    "waroengproxy.com",
+    "warpproxy.com",
+    "watchproxy.com",
+    "way2proxy.com",
+    "web-proxy.site",
+    "webproxy.club",
+    "webproxy.com.de",
+    "webproxy.ich-war-hier.de",
+    "webproxy.mobi",
+    "webproxy.online",
+    "webproxy.uk.com",
+    "webproxy.us",
+    "webproxyusa.com",
+    "websiteproxy.net",
+    "websiteunblock.net",
+    "weproxy.me",
+    "whyproxy.com",
+    "workingproxy.link",
+    "workproxy.net",
+    "worldwideproxy4u.win",
+    "wproxy.net",
+    "www-proxy.030722.xyz",
+    "www-proxy.bdplab.cc",
+    "www-proxy.codingcrafter-dev.de",
+    "www-proxy.dariomingio.it",
+    "www-proxy.formen.cc",
+    "www-proxy.gelaxiz.xyz",
+    "www-proxy.huorbx.com",
+    "www-proxy.jakemarco.xyz",
+    "www-proxy.sayed.page",
+    "www-proxy.spin.rip",
+    "www-proxy.valentiin.com",
+    "www-webproxy.ipstar.io",
+    "yazaebalsyadelatproxy.uk",
+    "yourinternetproxy.info",
+    "youtube-unblocker.com",
+    "ytcroxyproxy.com",
+    "yuyuproxy.com",
+    "zgproxy.com",
+    "zgproxy.org",
+    "zhoulxproxy.xyz",
+    "zippyproxy.com",
+    "zproxy.org"
+  ];
+  // v1.0.29: social-media analytics and creator research platforms.
+  // Known or plausible TikTok access; uncertainty about playback is sufficient.
+  // Exact DNS names only; no generic analytics/AI keyword matching added.
+  const precautionaryAnalyticsDomains = [
+    "primeapi.co",
+    "vidquark.com",
+    "app.glystn.com",
+    "buzzlytics.com",
+    "buzzlytics.io",
+    "carouselstats.com",
+    "chartmetric.com",
+    "clickanalytic.com",
+    "commentpicker.com",
+    "countik.com",
+    "creatoranalyzr.com",
+    "easycomment.ai",
+    "ensembledata.com",
+    "feed-analyzer.pro",
+    "highsocial.com",
+    "hypeauditor.com",
+    "iconosquare.com",
+    "inayaflow.ai",
+    "influencers.club",
+    "metricool.com",
+    "nicheprowler.com",
+    "opstt.com",
+    "pentos.co",
+    "popsters.com",
+    "quintly.com",
+    "scrapecreators.com",
+    "searchcomments.com",
+    "shortimize.com",
+    "socialblade.com",
+    "socialinsider.io",
+    "socialkit.dev",
+    "storyclash.com",
+    "tikanalyzer.com",
+    "tikapi.io",
+    "tikinsights.com",
+    "tikstats.io",
+    "timetotok.com",
+    "tkmetrics.com",
+    "toklytics.app",
+    "trendrole.com",
+    "tryadlicio.com",
+    "trymypost.com",
+    "ttmetrics.app",
+    "ttstats.app",
+    "viewrankai.com",
+    "viral.app",
+    "viraloutliers.com",
+    "viralspy.com",
+    "virlo.ai",
+  ];
+  const blockedDomains = new Set([...legacyDomains, ...additionalRavewearDomains, ...gifEmoteDomains, ...creatorProfileDomains, ...tiktokAnalyticsDomains, ...webProxyDomains, ...socialViewerDomains, ...safariViewerAdditions, ...expandedProxyDomains, ...hageziProxyDomains, ...precautionaryAnalyticsDomains]);
+  // Complete v1.0.22 early-domain set: supplement the existing V19 arrays.
+  [
+    "afo.li", "aidyc.saurik.com", "anontik.com", "anontiktokviewer.com", "anonywatch.com", "apkonline.net",
+    "appetize.io", "bitbar.com", "browser.lol", "browserbase.com", "browserless.io", "browserstack.com",
+    "browsiox.com", "browsioz.com", "bulkdl.com", "checkprofiles.com", "claptik.com", "cloudemulator.net", "exporttok.com",
+    "gatewayza.com", "geelark.com", "genymotion.com",
+    "gettik.org", "ghostt.org", "glimtok.com", "headspin.io",
+    "iodown.com", "kasmweb.com", "keeptik.com", "kobiton.com", "lambdatest.com",
+    "ldcloud.net", "littik.com", "musical.ly", "musicaldown.com", "musicaldown.se", "musicallydown.com", "now.gg",
+    "oslink.io", "pcloudy.com", "peekprofile.com",
+    "peektok.com", "perfecto.io", "phonebox.dev", "picuki.com",
+    "qload.info", "redfinger.com", "reeltik.com", "saucelabs.com",
+    "savett.cc", "savett.co", "savett.fun", "savett.video", "saviodl.com",
+    "savviqapp.com", "seetiktok.com", "snapfrom.com", "snapsave.onl",
+    "snaptik.app", "ssstik.io", "ssstik.si", "ssstikio.com",
+    "ssstikt.ws", "stiktokio.com", "testgrid.io", "tik-viewer.com",
+    "tik.ninja", "tik.watch", "tikbrowse.com", "tikfcounter.com", "tikghost.ninja",
+    "tikiewer.com", "tikmate.app", "tikpanda.com", "tikpeek.net", "tiksearch.com",
+    "tikstories.com", "tiktakplus.com", "tiktok.com", "tiktok.net", "tiktokapis.com",
+    "tiktokcdn-eu.com", "tiktokcdn-eu.net", "tiktokcdn-us.com", "tiktokcdn-us.net", "tiktokcdn.com",
+    "tiktokcdn.net", "tiktokio.com", "tiktokio.world", "tiktokv.com", "tiktokv.eu",
+    "tiktokv.us", "tiktokvapp.com", "tiktokviewers.com", "tiktokw.eu", "tiktokw.us",
+    "tikvib.com", "tikvib.us.com", "tikvibd.com", "tikvie.com", "tikviewer.com",
+    "tikviewer.net", "tikviewr.com", "tikvoya.com", "tokglance.com", "toklab.site",
+    "toksearch.com", "toktoolset.com", "tt-tools.lolarchiver.com",
+    "ttanon.com", "ttdownloader.com", "ttkdownloader.com", "ttkit.org", "ttviewer.net",
+    "ttwstatic.com", "ugphone.com", "unfollowcheck.com", "urlebird.com", "verifyor.com", "vidnice.com", "viewifi.com", "viewiva.com", "viewtikstories.com",
+    "viewtikstory.com", "viewuno.com", "viralvideosearch.com", "vmos.com",
+    "watchwithout.com"
+  ].forEach(host => blockedDomains.add(host));
+  // Exact search aliases from steps 3 and 5; no fuzzy match on generic names.
+  const safariViewerExactNames = new Set([
+    "incogstory",
+    "repostviewer",
+    "sneakstory",
+    "tikmonitor",
+    "tikradar",
+    "tiksavehd",
+    "tikstory",
+    "tiktoklivearchive",
+    "tiktokstalker",
+    "tkstreamarchive",
+    "tokghost",
+    "tokliverecorder",
+    "ttliverec",
+    "ttrepost"
+  ]);
+  // Multipurpose proxy providers: only their hosted browser-proxy routes.
+  const webProxyRoutes = [
+    ['flyproxy.com', /^\/(?:proxysite|proxies\/web-proxy)(?:\/|$)/i],
+    ['proxysale.com', /^\/proxysite(?:\/|$)/i],
+    ['nsocks.com', /^\/proxysite(?:\/|$)/i],
+    ['ipstar.io', /^\/proxysite(?:\/|$)/i],
+    ['yumiproxy.com', /^\/proxysite(?:\/|$)/i],
+    ['ipflare.com', /^\/web-proxy(?:\/|$)/i]
+  ];
+  function blockedWebProxyURL(url) {
+    if (!/^https?:$/.test(url.protocol)) return false;
+    const h = url.hostname.toLowerCase().replace(/\.+$/, '');
+    // V18: match strong proxy service names as complete DNS labels only.
+    // Do not match generic proxy, vpn, browser, finance terms or URL query text.
+    const proxyLabel = /^(?:(?:free|online|anonymous|secure|unblock|unblocked|school|browser|web|youtube|tiktok|instagram){0,2}(?:webproxy|proxysite|proxybrowser|proxyunblocker|browserproxy|webunblocker|siteunblocker|unblockproxy|anonymousproxy)(?:free|online|app|site|tool|pro|\d{1,4})?|(?:free|online|anonymous|secure|school|unblock|unblocked)proxy(?:free|online|app|site|tool|pro|\d{1,4})?)$/i;
+    if (h.split('.').slice(0,-1).some(label => label.length <= 63 && proxyLabel.test(label.replace(/-/g,'')))) return true;
+    // Decode only the pathname, with a bounded number of passes.
+    let path = url.pathname;
+    for (let i=0; i<3; i++) {
+      try { const next=decodeURIComponent(path); if(next===path)break; path=next; }
+      catch (_) { break; }
+    }
+    return webProxyRoutes.some(([root, pattern]) =>
+      (h === root || h.endsWith('.' + root)) && pattern.test(path));
+  }
+  const tiktokToolRoutes = [
+    ['viral.app', /^\/free-tools\/tiktok(?:[-/]|$)/i],
+    ['vidio.ai', /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?tools\/tiktok(?:[-/]|$)/i],
+    ['apify.com', /^\/[^/]+\/[^/]*tiktok[^/]*(?:\/|$)/i],
+  ];
+  function blockedTikTokToolURL(url) {
+    const h = url.hostname.toLowerCase().replace(/\.+$/, '');
+    const path = decodeText(url.pathname);
+    return tiktokToolRoutes.some(([root, pattern]) =>
+      (h === root || h.endsWith('.' + root)) && pattern.test(path));
+  }
+
+
+  // V16: tightly scoped tool-name patterns. Never scan a full URL or query
+  // string for these patterns. Generic words alone are not block triggers.
+  const viewerPlatform = '(?:tiktok|tiktoc|tiktoq|tictok|tikktok|instagram|instagarm|instgram|insta|ig|snapchat|snapcht|snap|facebook|facebok|fb|twitter|threads|bluesky|twitch|youtube|reddit|pinterest|socialmedia|social)';
+  const viewerKind = '(?:stor(?:y|ies|ie|ys|i|eys)|live(?:stream(?:s|ing)?|s)?|livstream|lve|repost(?:s)?|repsot(?:s)?|repsot|reopst(?:s)?|reshare(?:s)?|highlight(?:s)?)';
+  const viewerAction = '(?:view(?:er(?:s)?|r|ers|ewr|eir|ar|ing)?|veiwer(?:s)?|viwer(?:s)?|vewer(?:s)?|veiw(?:er)?|viever|vieuwer|watch(?:er|ers|ing)?|check(?:er|ers|ing)?|look(?:er|up)?|peek(?:er)?|browse(?:r|rs)?|download(?:er|ers|ing)?|monitor(?:s|ing)?|track(?:er|ers|ing)?|record(?:er|ers|ing)?|archive(?:s)?|replay(?:s)?|scrap(?:er|ers|ing)|finder)';
+  const viewerQualifier = '(?:anonymous|anonymously|anon|incognito|private|hidden|free|online|public|withoutlogin|withoutaccount|nologin|noaccount|app|tool|tools|pro|hd|web)';
+  const viewerCore = '(?:'+viewerKind+viewerAction+'|'+viewerAction+viewerKind+')';
+  const viewerNoun = '(?:viewers?|viewr|viewers|veiwers?|viwers?|vewers?|vieuwer|viever|watchers?|checkers?|lookers?|lookup|peekers?|browsers?|downloaders?|monitors?|trackers?|recorders?|archives?|replays?|scrapers?|finder)';
+  const viewerNounCore = '(?:'+viewerKind+viewerNoun+'|'+viewerNoun+viewerKind+')';
+  const viewerNounRE = new RegExp('^'+viewerNounCore+'$','i');
+  const viewerLabelRE = new RegExp('^(?:'+viewerQualifier+')?(?:'+viewerNounCore+'|'+viewerPlatform+viewerCore+'|'+viewerCore+viewerPlatform+')(?:'+viewerQualifier+')?$','i');
+  const viewerSocialRE = new RegExp('^(?:'+viewerQualifier+')?(?:'+viewerPlatform+viewerKind+'|'+viewerKind+viewerPlatform+')(?:'+viewerAction+'|'+viewerQualifier+')?$','i');
+  const viewerBrandSet = new Set(socialViewerDomains.map(d=>d.split('.')[0]));
+  const compactViewer = s => s.toLowerCase().replace(/[^a-z0-9]/g,'');
+  function blockedViewerToolURL(url) {
+    if(!/^https?:$/.test(url.protocol))return false;
+    const host=url.hostname.toLowerCase().replace(/\.+$/,'');
+    // Test individual DNS labels, not substrings or arbitrary path parameters.
+    const labels=host.split('.');
+    // Limit heuristic matching to the probable registrable name; exact
+    // listed domains still match all subdomains. Common multi-part suffixes.
+    const multiSuffix=/^(?:co|com|net|org|gov|ac|edu)\.[a-z]{2}$/;
+    const index=labels.length-(multiSuffix.test(labels.slice(-2).join('.'))?3:2);
+    if(index>=0 && viewerLabelRE.test(compactViewer(labels[index])))return true;
+    const path=decodeText(url.pathname);
+    // Explicit native social viewing routes. No entire new native platform block.
+    if(under(host,'tiktok.com') && /^\/(?:@[^/]+\/(?:live|story|stories|reposts?|replays?)|live|stories|reposts?)(?:\/|$)/i.test(path))return true;
+    if(under(host,'instagram.com') && /^\/(?:stories|live|reposts?)(?:\/|$)/i.test(path))return true;
+    if(under(host,'facebook.com') && /^\/(?:stories|story\.php|live|watch\/live)(?:\/|$)/i.test(path))return true;
+    if(under(host,'snapchat.com') && /^\/(?:stories|spotlight|story)(?:\/|$)/i.test(path))return true;
+    // Known multipurpose hosting provider: just the advertised viewer route.
+    if(under(host,'omar-thing.site') && /^\/tiktok_live_viewer(?:\/|$)/i.test(path))return true;
+    // Unknown providers: require a social platform AND a viewer-specific name
+    // in adjacent route segments. Never scan long unrelated URL text.
+    const parts=path.split('/').filter(Boolean);
+    const explicitSocial=new RegExp(viewerPlatform,'i');
+    // Generic viewer names only at a root or explicit tool route, not arbitrary article paths.
+    const route=parts.slice();
+    if(/^[a-z]{2}(?:-[a-z]{2})?$/i.test(route[0]||''))route.shift();
+    if(/^(?:tools|free-tools|apps|viewer)$/i.test(route[0]||''))route.shift();
+    if(route[0] && route[0].length<=100 && viewerNounRE.test(compactViewer(route[0])))return true;
+    for(let i=0;i<parts.length;i++)for(let n=1;n<=3 && i+n<=parts.length;n++) {
+      const segment=parts.slice(i,i+n);
+      if(segment.some(x=>x.length>100))continue;
+      const part=compactViewer(segment.join(''));
+      if(part.length>100)continue;
+      if(explicitSocial.test(part) && (viewerLabelRE.test(part)||viewerSocialRE.test(part)))return true;
+    }
+    return false;
+  }
+  function blockedViewerSearch(ts) {
+    // Match phrase windows rather than arbitrary text across an entire URL.
+    const repeat=s=>s.replace(/(.)\1{2,}/g,'$1');
+    const kindRE=new RegExp('^'+viewerKind+'$','i');
+    const actionRE=new RegExp('^'+viewerAction+'$','i');
+    const platformRE=new RegExp('^'+viewerPlatform+'$','i');
+    const tokens=ts.map(repeat);
+    let hasPlatform=tokens.some(t=>platformRE.test(t));
+    let hasKind=tokens.some(t=>kindRE.test(t));
+    let hasAction=tokens.some(t=>actionRE.test(t));
+    let hasQualifier=tokens.some(t=>/^(?:anonymous|anonymously|anon|incognito|nologin|noaccount|withoutlogin|withoutaccount)$/.test(t)) || /(?:without|no) (?:an? )?(?:account|login|app|sign in)/.test(tokens.join(' '));
+    for(let i=0;i<tokens.length;i++)for(let n=1;n<=6 && i+n<=tokens.length;n++) {
+      const part=tokens.slice(i,i+n).join('');
+      if(part.length>90)break;
+      // Short ambiguous brand words are not matched as bare search tokens.
+      if(part.length>=7 && viewerBrandSet.has(part))return true;
+      if(viewerLabelRE.test(part)||viewerSocialRE.test(part))return true;
+      if(platformRE.test(part))hasPlatform=true;
+      if(kindRE.test(part))hasKind=true;
+      if(actionRE.test(part))hasAction=true;
+    }
+    // Handles intervening words, e.g. watch someone's live without login.
+    return hasKind && (hasAction || hasQualifier) && (hasPlatform || (hasAction && hasQualifier));
+  }
+
+  // Match exact DNS labels, not strings appearing in a URL or query.
+  function blockedHost(host) {
+    let candidate = host.toLowerCase().replace(/\.+$/, '');
+    while (candidate) {
+      if (blockedDomains.has(candidate)) return true;
+      const dot = candidate.indexOf('.');
+      if (dot < 0) return false;
+      candidate = candidate.slice(dot + 1);
+    }
+    return false;
+  }
+
+  function blockedURL(raw) {
+    try {
+      const url = new URL(raw, location.href);
+      return (url.protocol === 'https:' || url.protocol === 'http:') &&
+        (blockedHost(url.hostname) || blockedTikTokToolURL(url) || blockedWebProxyURL(url) || blockedViewerToolURL(url));
+    } catch (_) {
+      return false;
+    }
+  }
+
+
+  // Explicit search providers and routes. Do not inspect generic q= parameters
+  // on unrelated sites, or unrelated paths on these providers.
+  const googleRoots = ['google.com','google.ca','google.co.uk','google.com.au',
+    'google.co.nz','google.de','google.fr','google.es','google.it','google.nl',
+    'google.co.in','google.co.jp','google.com.br','google.com.mx','google.ie',
+    'google.ch','google.at','google.be','google.se','google.no','google.dk',
+    'google.fi','google.pl','google.pt','google.co.za','google.com.sg',
+    'google.com.hk','google.co.kr','google.com.tw','google.com.ar'];
+  const providers = [
+    [googleRoots, /^\/(?:search|images|shopping|webhp)?\/?$/i, ['q']],
+    [['bing.com'], /^\/(?:search|images\/search|videos\/search|shop\/search|shopping\/search)\/?$/i, ['q']],
+    [['duckduckgo.com','duck.com'], /^\/(?:|html|lite|search)\/?$/i, ['q']],
+    [['search.yahoo.com'], /^\/search\/?$/i, ['p']],
+    [['search.brave.com'], /^\/(?:search|images|videos|news)\/?$/i, ['q']],
+    [['ecosia.org'], /^\/(?:search|images|videos)\/?$/i, ['q']],
+    [['startpage.com'], /^\/(?:sp\/search|do\/search|do\/dsearch|search)\/?$/i, ['query','q']],
+    [['qwant.com'], /^\/(?:|search)\/?$/i, ['q']],
+    [['x.com','twitter.com'], /^\/search\/?$/i, ['q']],
+    [['bsky.app'], /^\/search\/?$/i, ['q']],
+    [['instagram.com'], /^\/explore\/search\/keyword\/?$/i, ['q']],
+    [['threads.net','threads.com','twitch.tv'], /^\/search\/?$/i, ['q','query']],
+    [['youtube.com'], /^\/results\/?$/i, ['search_query']],
+    [['reddit.com'], /^\/(?:r\/[^/]+\/)?search\/?$/i, ['q']],
+    [['pinterest.com','pinterest.ca','pinterest.co.uk'], /^\/search\/(?:pins|all|boards|products)?\/?$/i, ['q']],
+    [['tiktok.com'], /^\/search(?:\/(?:video|user))?\/?$/i, ['q']],
+    [['amazon.com','amazon.ca','amazon.co.uk'], /^\/s\/?$/i, ['k','field-keywords']],
+    [['ebay.com','ebay.co.uk'], /^\/sch\/(?:i\.html|[^/]+\/i\.html)\/?$/i, ['_nkw']],
+    [['etsy.com'], /^\/search\/?$/i, ['q']],
+    [['walmart.com','target.com'], /^\/search\/?$/i, ['q','searchTerm']]
+  ];
+  const under = (host, root) => host === root || host.endsWith('.' + root);
+  function searchProvider(url) {
+    if (!/^https?:$/.test(url.protocol)) return null;
+    const host = url.hostname.toLowerCase().replace(/\.+$/, '');
+    return providers.find(([roots, route]) => roots.some(r => under(host,r)) && route.test(url.pathname)) || null;
+  }
+
+  // Spelling tolerance is deliberately bounded. Single-edit fuzzy matching
+  // is used for longer, clothing-specific terms, NOT every word in a query.
+  function edit1(a,b) {
+    if (a === b) return true;
+    if (Math.abs(a.length-b.length)>1) return false;
+    if (a.length===b.length) {
+      const diff=[];
+      for(let i=0;i<a.length;i++) if(a[i]!==b[i]) diff.push(i);
+      return diff.length===1 || (diff.length===2 && diff[1]===diff[0]+1 &&
+        a[diff[0]]===b[diff[1]] && a[diff[1]]===b[diff[0]]);
+    }
+    const [short,long]=a.length<b.length?[a,b]:[b,a];
+    let i=0,j=0,skips=0;
+    while(i<short.length && j<long.length) {
+      if(short[i]===long[j]) {i++;j++;} else {if(++skips>1)return false;j++;}
+    }
+    return true;
+  }
+  function decodeText(s) {
+    for(let i=0;i<2 && /%[0-9a-f]{2}/i.test(s);i++) {
+      try { const next=decodeURIComponent(s); if(next===s)break;s=next; }catch(_){break;}
+    }
+    return s;
+  }
+  const raveStores = ['onestoprave','ravewonderland','freedomravewear','iheartraves',
+    'badinka','candycatz','ravebaecouture','suspexraveoutfits','lytecouture',
+    'ravefix','ravewithmigente','discolemonade','coquetryclothing','shopcoquetry',
+    'glitztheory','seadragonstudio','peridotclothing','honeiibeth','hautelinebling',
+    'girlscumfirstapparel','thelumishop','limeblonde','shaykawaii','iedm'];
+  const raveRoots = new Set([...blockedDomains].filter(d => raveStores.includes(d.split('.')[0]) || /^ravewear\./.test(d)));
+  const words = s => s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase()
+    .replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g,'')
+    .replace(/[’'`]/g,'')
+    .replace(/[аɑ]/g,'a').replace(/[еε]/g,'e').replace(/[оο]/g,'o')
+    .replace(/[іı]/g,'i').replace(/[с]/g,'c').replace(/[ѕ]/g,'s')
+    .replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean);
+  const leet = s => s.replace(/[0341578]/g,c=>({'0':'o','3':'e','4':'a','1':'i','5':'s','7':'t','8':'b'}[c]));
+  function tokenList(s) {
+    const raw=words(s).map(leet);
+    // Join runs of individually spaced letters (r a v e, w o m e n).
+    const out=[];
+    for(let i=0;i<raw.length;) {
+      let j=i; while(j<raw.length && raw[j].length===1)j++;
+      if(j-i>=3){out.push(raw.slice(i,j).join(''));i=j;}else{out.push(raw[i++]);}
+    }
+    return out.map(t=>t.replace(/(.)\1{2,}/g,'$1$1'));
+  }
+  const exactRave = new Set(['rave','raves','rav','raev','rvae','ravve','raave','ravee','rvee','rve','rvae','raving','ravin','raveing','raavee']);
+  const exactGender = new Set(['woman','women','womens','womans','womxn','wimmin','womyn','female','females','girl','girls','ladies','lady','feminine','girly','womans','womanswear','womenswear']);
+  const apparel = ['clothing','clothes','outfit','outfits','apparel','fashion','costume','costumes',
+    'bodysuit','bodysuits','catsuit','catsuits','jumpsuit','jumpsuits','romper','rompers',
+    'lingerie','bikini','bikinis','bralette','bralettes','corset','corsets','dress','dresses',
+    'skirt','skirts','shorts','pants','leggings','fishnet','fishnets','harness','harnesses',
+    'pasties','leotard','leotards','swimwear','underwear','clubwear','crop','croptop','croptops',
+    'shirt','shirts','tshirt','tshirts','bralets','chaps','thong','thongs','bottoms','outfitinspo',
+    'cloathing','cloths','clohtes','clouthes','clothings','outfitts','outffits','outfiz','clothingwear'];
+  const exactApparel = new Set([...apparel,'wear','fits','fit','attire','tops','top','ootd','style','styles','looks','look','sets','set']);
+  const ambiguousApparel = new Set(['fit','fits','style','styles','looks','look','set','sets','top','tops']);
+  const fuzzyApparel = apparel.filter(x=>x.length>=5);
+  const festival = t=>['festival','festivals','fest','festwear','festivalwear','festivalfashion','festivaloutfits'].includes(t) ||
+    (t.length>=6 && edit1(t,'festival'));
+  const gender = t=>exactGender.has(t) || (t.length>=5 && ['women','womens','woman','female','ladies','feminine'].some(x=>edit1(t,x)));
+  const rave = t=>exactRave.has(t) || /^(?:ra+v+e+|r+a+v+e+s)$/.test(t);
+  const electronic = new Set(['edm','techno','dubstep','hardstyle','riddim','electricdaisycarnival','edc','basscanyon','lostlands','electricforest','tomorrowland','ultramusicfestival']);
+  const suggestive = new Set(['sexy','revealing','skimpy','sheer','mesh','cutout','micro','backless','risque','risqué','barelythere']);
+  const compound = /^(?:rave|raev|rvae|ravve|raave|edm|techno)(?:wear|clothes|clothing|outfits?|fashion|fits|attire|costumes?|tops|bodysuits?|bikinis?|skirts?|shorts|pants)$/;
+  const musicWords = new Set(['music','song','songs','playlist','playlists','mix','mixes','dj','djs','tracks','track','artists','artist','beats','albums','album','remix','remixes','sound','sounds','speakers','headphones','workout','workouts']);
+  // V6: block suggestive descriptors only in combination with a fem term.
+  // Never use a generic substring match for "fem" (e.g. femur, femtosecond).
+  const femTerms = new Set(['fem','femm','femme','femmes','femms','fems','fme',
+    'feem','femee','femal','female','females','femmale','femael','feminine',
+    'feminin','feminines','feminim','femenine','femminine','femboy','femboys',
+    'femmboy','femboi','fembois','fembooy','femgirl','femgirls','femguy','femguys']);
+  const femFuzzy = ['female','feminine','femboy','femgirl','femguy'];
+  const strongFemDescriptors = new Set([
+    'sexy','sexi','sexie','sexey','sexxy','sexxxy','sexual','sexualized','sexualised',
+    'erotic','erotica','erotique','sensual','seductive','seducing','seductiv',
+    'provocative','suggestive','risque','raunchy','lewd','lewded','lustful','lusty',
+    'horny','h0rny','naughty','kinky','fetish','fetishy','sultry','steamy','spicy',
+    'nsfw','nude','nudes','naked','topless','bottomless','undressed','scantilyclad',
+    'barelythere','revealing','skimpy','seeThrough'.toLowerCase(),'sheer','thirsty',
+    'thirsttrap','flirty','flirtatious','tempting','alluring','teasing','teasy',
+    'indecent','explicit','porn','porno','pornographic','adultonly','x rated'.replace(' ',''),
+    's3xy','sxy','seksi','secksy','s e x y'.replace(/ /g,''),'hott','hawt',
+    'sexiness','sexiest','sexier','hotter','hottest','slutty','sluttier','sluttiest']);
+  const softFemDescriptors = new Set(['hot','cute','cutie','cutey','cutesy','pretty',
+    'prettiest','beautiful','beauty','gorgeous','attractive','glamorous','glam',
+    'adorable','adorbs','curvy','thicc','thick','busty','booty','baddie','sassy','girly',
+    'doll','dolly','coquettish','coquette','freaky','fine','stunning','appealing',
+    'desirable','charming','playful','sweet','lovely','lovelier','dreamy','angelic']);
+  const strongFuzzy = [...strongFemDescriptors].filter(t=>t.length>=5 && /^[a-z]+$/.test(t));
+  const softFuzzy = ['pretty','beautiful','gorgeous','attractive','glamorous','adorable',
+    'cutie','cutesy','curvy','thicc','busty','baddie','stunning','desirable','coquettish'];
+  const femExcluded = new Set(['femur','femurs','femoral','femora','femtosecond',
+    'femtoseconds','femto','femtometer','feminism','feminist','feminists','feminisms',
+    'feministly','femicide','femicides','feminist','famine']);
+  const femMatch = t=>!femExcluded.has(t) && (femTerms.has(t) ||
+    /^f+e+m+$/.test(t) || (t.length>=5 && femFuzzy.some(a=>edit1(t,a))));
+  const strongMatch = t=>strongFemDescriptors.has(t) || (t.length>=5 && strongFuzzy.some(a=>edit1(t,a)));
+  const softMatch = t=>softFemDescriptors.has(t) || (t.length>=5 && softFuzzy.some(a=>edit1(t,a)));
+  const technicalFemContext = new Set(['finite','element','elements','fea','simulation',
+    'simulations','solver','mesh','meshing','abaqus','ansys','comsol','thermal',
+    'stress','strain','connector','connectors','adapter','adapters','socket','sockets',
+    'fitting','fittings','threaded','thread','coupling','couplings','electrical','plumbing']);
+  function blockedFemSearch(ts) {
+    const phrase=ts.join(' ');
+    const technicalAcronym=ts.some(t=>['fem','femm','fme'].includes(t)) &&
+      !ts.some(t=>femMatch(t)&&!['fem','femm','fme'].includes(t)) &&
+      ts.some(t=>technicalFemContext.has(t));
+    const neutral=new Set();
+    if(technicalAcronym) for(const t of ['explicit','revealing','suggestive','hot','sheer','fine','thick','appealing','attractive','desirable']) neutral.add(t);
+    if(/\bsexual (?:health|harassment|assault|violence|education|dysfunction|orientation|abuse|reproduction)\b/.test(phrase))neutral.add('sexual');
+    if(/\battractive (?:investment|investments|opportunity|opportunities|valuation|returns)\b/.test(phrase))neutral.add('attractive');
+    if(/\b(?:dog|dogs|cat|cats|puppy|puppies|kitten|kittens|pet|pets) (?:name|names)\b/.test(phrase))for(const t of ['cute','pretty','adorable','beautiful','sweet','lovely'])neutral.add(t);
+    if(/\bhot weather\b/.test(phrase))neutral.add('hot');
+    ts=ts.map(t=>neutral.has(t)?'zzneutralzz':t);
+    // Include adjacent split words and run-together compounds, but never
+    // scan arbitrary URL strings or arbitrary substrings of longer words.
+    const chunks = new Set(ts);
+    for(let i=0;i<ts.length;i++)for(let n=2;n<=3 && i+n<=ts.length;n++)
+      if(ts.slice(i,i+n).every(t=>t.length<=24))chunks.add(ts.slice(i,i+n).join(''));
+    const compact = [...chunks].map(t=>t.replace(/(.)\1+/g,'$1'));
+    // Collapse repeated letters only for short fem/descriptor spellings when
+    // the collapsed form is an exact known term, not an extra fuzzy match.
+    const femShort = t=>femMatch(t) || femTerms.has(t.replace(/(.)\1+/g,'$1'));
+    const strongShort = t=>strongMatch(t) || strongFemDescriptors.has(t.replace(/(.)\1+/g,'$1'));
+    const softShort = t=>softMatch(t) || softFemDescriptors.has(t.replace(/(.)\1+/g,'$1'));
+    const technical = ts.some(t=>technicalFemContext.has(t));
+    const hasFem = [...chunks].some(femShort);
+    if(hasFem && [...chunks].some(strongShort))return true;
+    if(hasFem && !technical && [...chunks].some(softShort))return true;
+    // Concatenated phrases such as descriptor+fem or fem+descriptor.
+    for(const t of new Set([...chunks,...compact])) {
+      if(t.length<6 || t.length>42)continue;
+      for(let i=3;i<=t.length-3;i++) {
+        const a=t.slice(0,i), b=t.slice(i);
+        // Use exact recognized pieces for compounds to avoid accidental
+        // matches inside ordinary long words.
+        const f=x=>femTerms.has(x)||/^f+e+m+$/.test(x);
+        const d=x=>strongFemDescriptors.has(x)||(!technical && softFemDescriptors.has(x));
+        if((f(a)&&d(b))||(f(b)&&d(a)))return true;
+      }
+    }
+    return false;
+  }
+  // V8: unconditional search-term blocks, independent of adjective or context.
+  // Only call on actual search text or the hostname of a URL pasted into search.
+  // Never call on an entire URL, URL path, fragment, or tracking parameter.
+  function explicitFemSearch(ts) {
+    const matches = t => /(?:f+e+m+b+o+[yi]+|f+e+m+c+u+t+(?:e+|i+e+))/.test(t) ||
+      /(?:femboy|femboi|fembyo|femoby|fmeboy|femcute|femcutie|femcuet|femucte|fmecute)/.test(t);
+    for (let i=0;i<ts.length;i++) {
+      if(matches(ts[i])) return true;
+      // Match split spellings, without joining arbitrary long sequences.
+      for(let n=2;n<=4 && i+n<=ts.length;n++) {
+        const part=ts.slice(i,i+n);
+        if(part.some(t=>t.length>32)) break;
+        if(matches(part.join(''))) return true;
+      }
+    }
+    return false;
+  }
+
+  // V9: supplied account identifiers. Short ambiguous display names are
+  // not blocked alone (Pup, Fang, Mochi, Eepy). No extra identities inferred.
+  const suppliedHandles = new Set(['puppypriestpip','myprettypuppyboy','pinkfxng3',
+    'femboypup','mochithefemboy','eepyfemboy']);
+  const accountSearchNames = ['puppypip','sammythefemboypuppy',...suppliedHandles];
+  const normalizedAccountNames = new Set(accountSearchNames.flatMap(x=>[x,leet(x)]));
+  function blockedAccountSearch(ts) {
+    const collapsed = x=>x.replace(/(.)\1+/g,'$1');
+    for(let i=0;i<ts.length;i++) for(let n=1;n<=6 && i+n<=ts.length;n++) {
+      const part=ts.slice(i,i+n).join('');
+      if(part.length>45)break;
+      if(normalizedAccountNames.has(part) || [...normalizedAccountNames].some(a=>
+        collapsed(a)===collapsed(part) || (a.length>=9 && edit1(part,a))))return true;
+    }
+    // Puppyboy/pupboy variants with feminine or appearance context. Do not
+    // match 'cute puppy', 'female puppy', or unrelated animal queries alone.
+    const puppy = ['puppyboy','puppyboi','pupboy','pupboi','puppyguy','pupguy'];
+    const ctx = t=>femMatch(t)||strongMatch(t)||softMatch(t);
+    const pieces=new Set(ts);
+    for(let i=0;i<ts.length;i++)for(let n=2;n<=4&&i+n<=ts.length;n++) {
+      const p=ts.slice(i,i+n).join('');if(p.length<=40)pieces.add(p);
+    }
+    const isPuppy=x=>puppy.some(p=>x===p||collapsed(x)===collapsed(p)||(p.length>=7&&/b[oyiu]/.test(x)&&edit1(x,p)));
+    if([...pieces].some(isPuppy) && [...pieces].some(ctx))return true;
+    // Explicit fem+pup forms, but not ordinary 'female puppy' searches.
+    const femPup = /^(?:(?:cute|cutie|pretty|sweet|adorable|sexy|hot|little|eepy))?(?:fem+|femme)(?:pup+|puppy|pupbo[yi]|puppybo[yi])(?:s|boy|boi)?$/;
+    const pupFem = /^(?:(?:cute|cutie|pretty|sweet|adorable|sexy|hot|little|eepy))?(?:pup+|puppy|pupbo[yi]|puppybo[yi])(?:fem+|femme)$/;
+    if([...pieces].some(t=>femPup.test(t)||pupFem.test(t)))return true;
+    // Check complete compound components, not arbitrary substring matches.
+    // Limit fuzzy matching to the longer puppy component and known fem words.
+    for(const t of pieces) {
+      if(t.length<9||t.length>45)continue;
+      for(let j=3;j<=t.length-3;j++) {
+        const a=t.slice(0,j),b=t.slice(j);
+        if((isPuppy(a)&&ctx(b))||(isPuppy(b)&&ctx(a)))return true;
+      }
+    }
+    return false;
+  }
+  // Direct profile routes: exact handle, only on known social hosts and
+  // documented profile-shaped paths; never inspect arbitrary URL parameters.
+  function blockedAccountURL(url) {
+    if(!/^https?:$/.test(url.protocol))return false;
+    const h=url.hostname.toLowerCase().replace(/\.+$/,'');
+    const p=url.pathname.split('/').filter(Boolean).map(x=>decodeText(x).toLowerCase());
+    let handle='';
+    if(['x.com','twitter.com','instagram.com','twitch.tv','threads.net','threads.com','tiktok.com','youtube.com'].some(r=>under(h,r))) {
+      handle=(p[0]||'').replace(/^@/,'');
+      if(under(h,'youtube.com') && !/^@/.test(p[0]||''))handle=['c','user'].includes(p[0])?(p[1]||''):'';
+      if((under(h,'tiktok.com')||under(h,'threads.net')||under(h,'threads.com'))&&!/^@/.test(p[0]||''))handle='';
+    } else if(under(h,'reddit.com')&&['user','u'].includes(p[0]))handle=p[1]||'';
+    else if(under(h,'bsky.app')&&p[0]==='profile')handle=(p[1]||'').split('.')[0];
+    else if(under(h,'tumblr.com')) {
+      if(p[0]==='blog'||p[0]==='view')handle=p[1]||'';
+      else if(h.endsWith('.tumblr.com'))handle=h.slice(0,-'.tumblr.com'.length);
+    }
+    return suppliedHandles.has(handle);
+  }
+
+  // V10: explicit fem + cat/pup shorthand, including joined variants.
+  // Only inspect normalized search tokens; no generic URL substring matching.
+  function femPetSearch(ts) {
+    const fem = '(?:f+e+m+e?|fme|feem|femm)';
+    const pet = '(?:c+a+t+|k+a+t+|kitt+y|p+u+p+|puppy|puppie)(?:s|bo[yi]|girl|guy)?';
+    const prefix = '(?:(?:cute|cutie|pretty|sweet|adorable|sexy|hot|little|eepy|sane))?';
+    const re = new RegExp('^'+prefix+'(?:'+fem+pet+'|'+pet+fem+')$');
+    for (let i=0;i<ts.length;i++) {
+      for (let n=1;n<=5 && i+n<=ts.length;n++) {
+        const part=ts.slice(i,i+n).join('');
+        if(part.length>40)break;
+        if(re.test(part))return true;
+      }
+    }
+    return false;
+  }
+
+  function blockedSearch(raw) {
+    let s=String(raw||'').trim();
+    if(!s)return false;
+    // A standalone dotted spelling is a search term, not a URL path.
+    if(/^tt\.reposts?$/i.test(decodeText(s)))return true;
+    // Strip URLs BEFORE decoding search text. Otherwise %20 in an unrelated
+    // URL becomes a space and can expose path/parameter words to the filter.
+    let namedStoreURL=false;
+    function noteURL(url) {
+      if(blockedHost(url.hostname)||blockedAccountURL(url)||blockedTikTokToolURL(url)||blockedWebProxyURL(url)||blockedViewerToolURL(url))namedStoreURL=true;
+    }
+    function stripURLs(text) {
+      text=text.replace(/[^\s<>"']+/g, token=>{
+        if(!/%[0-9a-f]{2}/i.test(token))return token;
+        let candidate=token;
+        for(let i=0;i<3;i++) {
+          if(/^(?:https?:\/\/|www\.)/i.test(candidate) || /^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(?=[\/:?#]|$)/i.test(candidate)) {
+            try {noteURL(new URL(/^https?:/i.test(candidate)?candidate:'https://'+candidate));}catch(_){}
+            return ' ';
+          }
+          try {const next=decodeURIComponent(candidate);if(next===candidate)break;candidate=next;}catch(_){break;}
+        }
+        return token;
+      });
+      text=text.replace(/(?:https?:\/\/|www\.)[^\s<>"']+/gi, match=>{
+        try {noteURL(new URL(/^https?:/i.test(match)?match:'https://'+match));}catch(_){}
+        return ' ';
+      });
+      return text.replace(/(?:^|\s)([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,})(?:[\/:?#][^\s]*)?(?=\s|$)/gi,(match,host)=>{
+        try {noteURL(new URL('https://'+match.trim()));}catch(_){} return ' ';
+      });
+    }
+    // A single encoded URL can itself contain encoded whitespace. Classify
+    // the original whitespace-free token as a URL before inspecting its text.
+    if(!/\s/.test(s)) {
+      let candidate=s;
+      for(let i=0;i<3;i++) {
+        const m=candidate.match(/^(?:https?:\/\/|www\.)/i);
+        const bare=candidate.match(/^([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,})(?=[\/:?#]|$)/i);
+        if(m||bare) {
+          try {noteURL(new URL(/^https?:/i.test(candidate)?candidate:'https://'+candidate));}catch(_){}
+          return namedStoreURL;
+        }
+        try {const next=decodeURIComponent(candidate);if(next===candidate)break;candidate=next;}catch(_){break;}
+      }
+    }
+    for(let i=0;i<3;i++) {
+      s=stripURLs(s);
+      if(namedStoreURL)return true;
+      try {const next=decodeURIComponent(s);if(next===s)break;s=next;}catch(_){break;}
+    }
+    s=stripURLs(s);
+    if(namedStoreURL)return true;
+    const ts=tokenList(s);
+    if(!ts.length)return false;
+    // V17: exact normalized contiguous search terms, never full URL text.
+    for(let i=0;i<ts.length;i++) {
+      for(let n=1;n<=6 && i+n<=ts.length;n++) {
+        const part=ts.slice(i,i+n).join('');
+        if(part.length>40)break;
+        if(safariViewerExactNames.has(part))return true;
+      }
+    }
+    if(blockedViewerSearch(ts))return true;
+    // V13: TTrepost search terms only; never inspect unrelated URL text.
+    // Match case, separators, spaced letters and repeated characters after normalization.
+    const ttRepostPattern = /^t{2}r+e+p+o+s+t+(?:s|er|ers|ed|ing)?$/;
+    for(let i=0;i<ts.length;i++) {
+      for(let n=1;n<=8 && i+n<=ts.length;n++) {
+        const part=ts.slice(i,i+n).join('');
+        if(part.length>24)break;
+        if(ttRepostPattern.test(part))return true;
+      }
+    }
+    // V14: target TikTok viewing/analytics searches, not generic analytics.
+    const tikTerms = new Set(['tiktok','tiktoc','tiktoq','tictok','tiktokk','tiktook','tikktok']);
+    const tikToolTerms = new Set(['analytics','analytic','analytix','analyitcs','analitics','analyzer','analyser','analyzers','analysis','viewer','viewers','lookup','tracker','trackers','stats','statistics','checker','scraper','scrapers','downloader','reposts','repost','profile','profiles','accounts','account','creator','creators','engagement','follower','followers','metrics','metric','anonymous','anonymously','watch','browse','search']);
+    const toolBrands = new Set(['creatorsaver','tikview','exolyt','tikmatrix','tikghost']);
+    let hasTik = ts.some(t => tikTerms.has(t));
+    let hasTikTool = ts.some(t => tikToolTerms.has(t));
+    for (let i=0;i<ts.length;i++) {
+      for (let n=1;n<=4 && i+n<=ts.length;n++) {
+        const part=ts.slice(i,i+n).join('');
+        if(part.length>45)break;
+        if(toolBrands.has(part))return true;
+        if(tikTerms.has(part))hasTik=true;
+        if(tikToolTerms.has(part))hasTikTool=true;
+        for(const t of tikTerms) {
+          if(part.startsWith(t) && tikToolTerms.has(part.slice(t.length)))return true;
+          if(part.endsWith(t) && tikToolTerms.has(part.slice(0,-t.length)))return true;
+        }
+      }
+    }
+    if(hasTik && hasTikTool)return true;
+    if(explicitFemSearch(ts)||femPetSearch(ts)||blockedAccountSearch(ts))return true;
+    if(blockedFemSearch(ts))return true;
+    const joined=ts.join('');
+    // Exact contiguous store-name words; bounded fuzzy matching for long names.
+    for(let i=0;i<ts.length;i++)for(let n=1;n<=4 && i+n<=ts.length;n++) {
+      const part=ts.slice(i,i+n).join('');
+      if(raveStores.some(a=>part===a || (a.length>=9 && part.length>=8 && edit1(part,a))))return true;
+      if(compound.test(part) || /^(?:womens?|womans?|girls?|female)(?:rave|raev|rvae|edm)(?:wear|outfits?|clothes|clothing|fashion|fits?|attire|tops?)$/.test(part))return true;
+      // Tolerate one typo in a joined ravewear expression, not arbitrary strings.
+      if(n===1 && /^(?:rave|raev|rvae|ravve|raave|rav)/.test(part) && part.length>=7 && ['ravewear','raveclothing','raveoutfits','ravefashion','raveclothes','raveattire'].some(x=>edit1(part,x)))return true;
+    }
+    const hasRave=ts.some(rave), hasElectronic=ts.some(t=>electronic.has(t)),
+      hasGender=ts.some(gender), hasFestival=ts.some(festival), hasSuggestive=ts.some(t=>suggestive.has(t)),
+      hasMusic=ts.some(t=>musicWords.has(t));
+    const apparelStrong=ts.some(t=>!ambiguousApparel.has(t) && (exactApparel.has(t) ||
+      (t.length>=5 && fuzzyApparel.some(a=>edit1(t,a)))));
+    const apparelWeak=ts.some(t=>ambiguousApparel.has(t));
+    // Festival on its own is not necessarily a rave. Require additional context.
+    const event=hasRave || hasElectronic || (hasFestival && (hasGender || hasSuggestive));
+    const musicMerch=hasMusic && !hasGender && !hasSuggestive && ts.some(t=>['shirt','shirts','tshirt','tshirts'].includes(t)) &&
+      !ts.some(t=>apparel.includes(t)&&!['shirt','shirts','tshirt','tshirts'].includes(t));
+    if(event && apparelStrong && !musicMerch)return true;
+    if((hasRave || hasElectronic) && hasGender && ts.some(t=>['shop','shops','store','stores','boutique','boutiques','gear','accessories','brands','brand'].includes(t)))return true;
+    // Avoid DJ sets, top songs, and other common non-clothing meanings.
+    if(event && apparelWeak && !hasMusic && (hasGender || hasSuggestive || ts.some(t=>['fits','tops','looks','attire'].includes(t))))return true;
+    // Exact fashion compounds used as standalone queries.
+    if(/^(?:festivalwear|festivalfashion|festivaloutfits?)$/.test(joined))return true;
+    return false;
+  }
+  function blockedSearchURL(raw) {
+    try {
+      const url=new URL(raw,location.href), p=searchProvider(url);
+      return !!p && p[2].some(key=>url.searchParams.getAll(key).some(blockedSearch));
+    }catch(_){return false;}
+  }
+  function blockedNavigation(raw) {
+    if(blockedURL(raw)||blockedSearchURL(raw))return true;
+    try {
+      const url=new URL(raw,location.href);
+      if(blockedAccountURL(url))return true;
+      // Tumblr's path-based search; do not scan other Tumblr paths.
+      if(under(url.hostname.toLowerCase(),'tumblr.com')) {
+        const m=url.pathname.match(/^\/search\/([^/]+)\/?$/i);
+        if(m&&blockedSearch(m[1].replace(/\+/g,' ')))return true;
+      }
+    }catch(_){}
+    return false;
+  }
+
+  function stopPage() {
+    try {window.stop();}catch(_){}
+    if(document.documentElement) document.documentElement.style.setProperty('visibility','hidden','important');
+    try {location.replace('about:blank');}catch(_){}
+  }
+  if(blockedNavigation(location.href)){stopPage();return;}
+  function cancel(e){e.preventDefault();e.stopImmediatePropagation();}
+  function interceptLink(e) {
+    const path=typeof e.composedPath==='function'?e.composedPath():[e.target];
+    for(const node of path){
+      if(!node||typeof node.closest!=='function')continue;
+      const a=node.closest('a[href],area[href]');if(!a)continue;
+      if(blockedNavigation(a.href||a.getAttribute('href')))cancel(e);
+      return;
+    }
+  }
+  window.addEventListener('click',interceptLink,true);
+  window.addEventListener('auxclick',interceptLink,true);
+  window.addEventListener('submit',e=>{
+    try {
+      const form=e.target;
+      if(!form || form.tagName!=='FORM')return;
+      const action=new URL((e.submitter && e.submitter.getAttribute('formaction'))||form.action||location.href,location.href);
+      if(blockedNavigation(action.href)){cancel(e);return;}
+      const p=searchProvider(action);if(!p)return;
+      const data=new FormData(form);
+      if(p[2].some(key=>data.getAll(key).some(v=>typeof v==='string'&&blockedSearch(v))))cancel(e);
+    }catch(_){}
+  },true);
+  // Catch search-result navigation in single-page apps when the URL changes.
+  // No DOM text scanning, no interception of unrelated typing or URL fragments.
+  let last=location.href;
+  function checkLocation(){if(location.href!==last){last=location.href;if(blockedNavigation(last))stopPage();}}
+  window.addEventListener('popstate',checkLocation,true);
+  window.addEventListener('hashchange',checkLocation,true);
+  setInterval(checkLocation,250);
+})();
+
+
+// TikTok search expansion v1.0.23 — independent append-only block.
+;(() => {
+  'use strict';
+  const aliases = new Set(['tiktok','tiktoc','tiktoq','tictok','tictoc','tiktak','tik','tok','tt','tiktokapp','tiktokk','tiktook','tikktok']);
+  const tools = new Set(('repost reposts reposted reposting reposter reposters respost resposts reshared reshare reshares reshareslist share shares shared viewing view views viewed viewer viewers viewership watch watching watcher watchers browse browsing browser browsers lookup lookups looker search searches searching finder finders find tracker trackers tracking monitor monitoring checker checkers checking check checks analytics analytic analysis analyses analyz analyticsdashboard analyzer analyzers analyser analysers analytix analitics analyitcs stats stat statistic statistics metrics metric data insights insight dashboard dashboards engagement follower followers followerrs followerr folowers folower folowing folowings following followings follow follows followed followback followlist followerslist followinglist unfollow unfollows unfollower unfollowers unfollowing fan fans fanlist friends friend profile profiles account accounts username usernames creator creators user users anonymous anonymously anon incognito story stories live livestream livestreams liveviewer recorder recording recordings archive archives replay replays vod vods video videos clip clips post posts feed feeds likes liked favorites favourites favorite favourite saved downloader downloaders download downloading scraper scrapers scraping extractor extraction counter counters count counts list lists').split(' '));
+  const brands = new Set(['ttrepost','ttviewer','tikviewer','tokviewer','tikview','tokview','tikfollowers','tokfollowers','tikfollowing','tokfollowing','tikviz','exolyt']);
+  function normalized(s) {
+    s=String(s||'');
+    for(let i=0;i<2;i++){try{const n=decodeURIComponent(s.replace(/\+/g,' '));if(n===s)break;s=n;}catch(_){break;}}
+    const map={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','\u0430':'a','\u0435':'e','\u043e':'o','\u0440':'p','\u0441':'c','\u0445':'x','\u0456':'i','\u0455':'s','\u03bf':'o','\u03b9':'i','\u03ba':'k','\u0131':'i'};
+    return s.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g,'').replace(/[013457@\u0430\u0435\u043e\u0440\u0441\u0445\u0456\u0455\u03bf\u03b9\u03ba\u0131]/g,c=>map[c]).replace(/[^a-z]+/g,' ').trim();
+  }
+  const fold=s=>s.replace(/([a-z])\1+/g,'$1');
+  const aliasFold=new Set([...aliases].map(fold));
+  const toolFold=new Set([...tools].map(fold));
+  const brandFold=new Set([...brands].map(fold));
+  // One edit or adjacent transposition, only for sufficiently long terms.
+  function near(a,b){
+    if(a===b)return true;
+    if(Math.abs(a.length-b.length)>1)return false;
+    if(a.length===b.length){const d=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i])d.push(i);return d.length===1||(d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]]);}
+    if(a.length>b.length)[a,b]=[b,a];let i=0,j=0,n=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;}else{if(++n>1)return false;j++;}}return true;
+  }
+  const typoTools=['repost','reposts','reposting','viewer','viewers','viewing','analytics','analytic','analysis','analyzer','analyser','follower','followers','following','followings','unfollowers','unfollowing','statistics','livestream','profile','profiles','lookup','tracker','scraper','downloader'];
+  const isTool=s=>toolFold.has(fold(s))||(s.length>=5&&typoTools.some(t=>near(s,t)));
+  function toolCompound(s){
+    if(isTool(s))return true;
+    for(let i=3;i<=s.length-3;i++)if(isTool(s.slice(0,i))&&isTool(s.slice(i)))return true;
+    return false;
+  }
+  const isAlias=s=>aliasFold.has(fold(s))||(s.length>=5&&s.length<=7&&near(s,'tiktok'));
+  function blockedSearch(query){
+    const words=normalized(query).split(' ').filter(Boolean);if(!words.length)return false;
+    let platform=false,tool=false;
+    for(let i=0;i<words.length;i++){
+      let part='';
+      for(let j=i;j<words.length&&j<i+14;j++){
+        part+=words[j];if(part.length>42)break;
+        const f=fold(part);
+        if(brandFold.has(f))return true;
+        if(isAlias(part))platform=true;
+        if(isTool(part))tool=true;
+        // Joined names such as tokfollowers, tiktokreposts, analyticsTik.
+        for(let k=2;k<part.length-2;k++){
+          const a=part.slice(0,k),b=part.slice(k);
+          if((isAlias(a)&&toolCompound(b))||(isAlias(b)&&toolCompound(a)))return true;
+        }
+      }
+    }
+    return platform&&tool;
+  }
+  if(typeof module==='object'&&module.exports){module.exports={blockedSearch};return;}
+  if(typeof window==='undefined'||window.top!==window.self||!/^https?:$/.test(location.protocol))return;
+  const keys=['q','query','p','search_query','searchTerm','searchterm','search','keyword','keywords','term','text','k','_nkw','field-keywords','wd','word','yandex_query'];
+  function isSearchRoute(u){
+    const h=u.hostname.toLowerCase(),p=u.pathname;
+    return /(?:^|\/)(?:search|results|query|find|lookup|explore|images|videos|shopping)(?:\/|$)/i.test(p)||/\/(?:webhp|html|lite|do\/dsearch|s|sch\/i\.html)\/?$/i.test(p)||(/^(?:\/)?$/.test(p)&&/^(?:www\.)?(?:google\.[a-z.]+|bing\.com|duckduckgo\.com|duck\.com|qwant\.com|search\.brave\.com|yandex\.[a-z.]+|baidu\.com)$/.test(h));
+  }
+  function blockedURL(raw){
+    try{const u=new URL(raw,location.href);if(!/^https?:$/.test(u.protocol)||!isSearchRoute(u))return false;
+      if(keys.some(k=>u.searchParams.getAll(k).some(blockedSearch)))return true;
+      const m=u.pathname.match(/\/(?:search|query|results)\/([^/]+)\/?$/i);if(m&&blockedSearch(m[1]))return true;
+      const hash=u.hash.replace(/^#(?:!|\?)?/,'');return keys.some(k=>new URLSearchParams(hash).getAll(k).some(blockedSearch));
+    }catch(_){return false;}
+  }
+  function stop(){try{window.stop();}catch(_){}if(document.documentElement)document.documentElement.style.setProperty('visibility','hidden','important');try{location.replace('about:blank');}catch(_){}}
+  if(blockedURL(location.href)){stop();return;}
+  function cancel(e){e.preventDefault();e.stopImmediatePropagation();}
+  function link(e){const a=e.target&&e.target.closest&&e.target.closest('a[href],area[href]');if(a&&blockedURL(a.href))cancel(e);}
+  window.addEventListener('click',link,true);window.addEventListener('auxclick',link,true);
+  window.addEventListener('submit',e=>{try{const f=e.target;if(!f||f.tagName!=='FORM')return;const u=new URL((e.submitter&&e.submitter.getAttribute('formaction'))||f.action||location.href,location.href);if(blockedURL(u.href)){cancel(e);return;}const data=new FormData(f);if(isSearchRoute(u)&&keys.some(k=>data.getAll(k).some(v=>typeof v==='string'&&blockedSearch(v))))cancel(e);}catch(_){}},true);
+  let last=location.href;function check(){if(location.href!==last){last=location.href;if(blockedURL(last))stop();}}
+  window.addEventListener('popstate',check,true);window.addEventListener('hashchange',check,true);setInterval(check,150);
+})();
+
+// Proxy coverage v1.0.24 — independent append-only supplement.
+;(() => {
+  'use strict';
+  const domains = new Set([
+    'aproxy.com','webrelay.aproxy.com','proxyorb.com','lablancer.com',
+    'weboproxy.com','ipflare.com','proxfree.com','4everproxy.com',
+    'hiddenme.net','croxeproxy.net','ipstar.io','proxymule.com','croxy.network',
+    'croxy.com','proxysite.pro','browserproxy.io','hidester.com','webproxysite.com',
+    'onlineproxy.co','onlineproxy.eu','onlineproxy.io','onlineproxy.org','onlineproxy.us',
+    'proxyium.com','proxyium.net','blockaway.com','blockaway.io'
+  ]);
+  function blockedHost(host) {
+    let h=String(host||'').toLowerCase().replace(/\.+$/,'');
+    while(h){if(domains.has(h))return true;const i=h.indexOf('.');if(i<0)return false;h=h.slice(i+1);}
+    return false;
+  }
+  function decode(s){s=String(s||'');for(let i=0;i<3;i++){try{let n=decodeURIComponent(s.replace(/\+/g,' '));if(n===s)break;s=n;}catch(_){break;}}return s;}
+  function norm(s){return decode(s).normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+  const fold=s=>s.replace(/([a-z])\1+/g,'$1');
+  const names=new Set(['aproxy','webrelay','proxyorb','lablancer','weboproxy','ipflare','proxfree','4everproxy','hiddenme','croxeproxy','ipstar','proxymule','croxynetwork','croxy','vidproxy','timurpoyraz','hidesterone','hidester','proxysitepro','onlineproxy','browserproxy','webproxysite','proxyium','blockaway']);
+  const folded=new Set([...names].map(fold));
+  function blockedSearch(s){
+    const raw=decode(s);
+    // Direct URLs and bare domains in search queries.
+    for(const token of raw.split(/\s+/)){
+      if(!/^(?:https?:\/\/|www\.|[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(?:[/:?#]|$))/i.test(token))continue;
+      try{const u=new URL(/^https?:\/\//i.test(token)?token:'https://'+token);if(blockedHost(u.hostname))return true;}catch(_){}
+    }
+    // Whole service names, including spaced, hyphenated and repeated-letter forms.
+    const words=norm(raw).split(' ').filter(Boolean);
+    for(let i=0;i<words.length;i++){
+      let part='';for(let j=i;j<words.length&&j<i+20;j++){part+=words[j];if(part.length>45)break;if(names.has(part)||folded.has(fold(part)))return true;}
+    }
+    return false;
+  }
+  if(typeof module==='object'&&module.exports){module.exports={blockedHost,blockedSearch};return;}
+  if(typeof window==='undefined'||!/^https?:$/.test(location.protocol))return;
+  const keys=['q','query','p','search_query','searchTerm','searchterm','search','keyword','keywords','term','text','k','wd','word'];
+  function searchRoute(u){return /(?:^|\/)(?:search|results|query|find|lookup|images|videos|shopping)(?:\/|$)/i.test(u.pathname)||/\/(?:webhp|html|lite|s|do\/dsearch)\/?$/i.test(u.pathname)||(u.pathname==='/'&&/^(?:www\.)?(?:google\.[a-z.]+|bing\.com|duckduckgo\.com|duck\.com|qwant\.com|search\.brave\.com|yandex\.[a-z.]+|baidu\.com)$/.test(u.hostname));}
+  function blockedURL(raw){try{const u=new URL(raw,location.href);if(!/^https?:$/.test(u.protocol))return false;if(blockedHost(u.hostname))return true;if(!searchRoute(u))return false;if(keys.some(k=>u.searchParams.getAll(k).some(blockedSearch)))return true;const m=u.pathname.match(/\/(?:search|query|results)\/([^/]+)\/?$/i);if(m&&blockedSearch(m[1]))return true;return keys.some(k=>new URLSearchParams(u.hash.replace(/^#(?:!|\?)?/,'')).getAll(k).some(blockedSearch));}catch(_){return false;}}
+  function stop(){try{window.stop();}catch(_){}if(document.documentElement)document.documentElement.style.setProperty('visibility','hidden','important');try{location.replace('about:blank');}catch(_){}}
+  if(blockedURL(location.href)){stop();return;}
+  function cancel(e){e.preventDefault();e.stopImmediatePropagation();}
+  function link(e){const a=e.target&&e.target.closest&&e.target.closest('a[href],area[href]');if(a&&blockedURL(a.href))cancel(e);}
+  window.addEventListener('click',link,true);window.addEventListener('auxclick',link,true);
+  window.addEventListener('submit',e=>{try{const f=e.target;if(!f||f.tagName!=='FORM')return;const u=new URL((e.submitter&&e.submitter.getAttribute('formaction'))||f.action||location.href,location.href);if(blockedURL(u.href)){cancel(e);return;}const d=new FormData(f);if(searchRoute(u)&&keys.some(k=>d.getAll(k).some(v=>typeof v==='string'&&blockedSearch(v))))cancel(e);}catch(_){}},true);
+  let last=location.href;function check(){if(location.href!==last){last=location.href;if(blockedURL(last))stop();}}
+  window.addEventListener('popstate',check,true);window.addEventListener('hashchange',check,true);setInterval(check,250);
+})();
+
+// Proxy browser search expansion v1.0.25 — independent append-only supplement.
+;(() => {
+  'use strict';
+  const glyphs = {'0':'o','1':'i','2':'z','3':'e','4':'a','5':'s','7':'t','8':'b','@':'a','$':'s','\u0430':'a','\u0435':'e','\u043e':'o','\u0440':'p','\u0441':'c','\u0445':'x','\u0443':'y','\u0456':'i','\u0455':'s','\u0432':'b','\u04bb':'h','\u03bf':'o','\u03c1':'p','\u03c7':'x','\u03b9':'i','\u03b2':'b','\u03b5':'e','\u03c5':'y','\u0131':'i'};
+  function normalize(s){
+    s=String(s||'');
+    for(let i=0;i<3;i++){try{const n=decodeURIComponent(s.replace(/\+/g,' '));if(n===s)break;s=n;}catch(_){break;}}
+    return s.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,'').replace(/[01234578@$\u0430\u0435\u043e\u0440\u0441\u0445\u0443\u0456\u0455\u0432\u04bb\u03bf\u03c1\u03c7\u03b9\u03b2\u03b5\u03c5\u0131]/g,c=>glyphs[c]||c).replace(/[^a-z]+/g,' ').trim();
+  }
+  const fold=s=>s.replace(/([a-z])\1+/g,'$1');
+  const proxyTerms=['proxy','proxies','proxie','prxy','proxi','prox','proxys','proxing','proxying','proksy','proksee','proksey','proxee','procksy','prokxy'];
+  const browserTerms=['browser','browsers','browse','browsing','brows','browzer','browzers','browz','browzing','brower','browers','broweser','browers','browesr','broswer','broswers','broswing','brwser','brwsr','browzr','browzr','brower','browes','browze','browzeing','browzer','browsering'];
+  const pset=new Set(proxyTerms.map(fold)), bset=new Set(browserTerms.map(fold));
+  // One insertion, deletion, substitution, or adjacent transposition.
+  function near(a,b){
+    if(a===b)return true;if(Math.abs(a.length-b.length)>1)return false;
+    if(a.length===b.length){const d=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i])d.push(i);return d.length===1||(d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]]);}
+    if(a.length>b.length)[a,b]=[b,a];let i=0,j=0,n=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;}else{if(++n>1)return false;j++;}}return true;
+  }
+  const isProxy=s=>{s=fold(s);return pset.has(s)||(s.length>=4&&['proxy','proxies','proxie'].some(t=>near(s,t)));};
+  const isBrowser=s=>{s=fold(s);return bset.has(s)||(s.length>=5&&['browser','browsers','browse','browsing','browzer'].some(t=>near(s,t)));};
+  function blockedSearch(query){
+    const words=normalize(query).split(' ').filter(Boolean);let p=false,b=false;
+    for(let i=0;i<words.length;i++){
+      let part='';for(let j=i;j<words.length&&j<i+24;j++){
+        part+=words[j];const f=fold(part);if(f.length>35)break;
+        if(isProxy(f))p=true;if(isBrowser(f))b=true;
+        // Concatenated and separated-letter phrases, in either order.
+        for(let k=4;k<=f.length-5;k++)if(isProxy(f.slice(0,k))&&isBrowser(f.slice(k)))return true;
+        for(let k=5;k<=f.length-4;k++)if(isBrowser(f.slice(0,k))&&isProxy(f.slice(k)))return true;
+        if(p&&b)return true;
+      }
+    }
+    return false;
+  }
+  const keys=new Set(['q','query','p','search_query','searchterm','search','keyword','keywords','term','text','k','wd','word','yandex_query','_nkw','field-keywords','oq','searchtext']);
+  function searchRoute(u){
+    const h=u.hostname.toLowerCase(),p=u.pathname;
+    return /(?:^|\/)(?:search|results|query|find|lookup|explore|images|videos|shopping|web|searches)(?:\/|$)/i.test(p)||/\/(?:webhp|html|lite|s|do\/dsearch|sp\/search|sch\/i\.html)\/?$/i.test(p)||(/^(?:\/)?$/.test(p)&&/^(?:(?:www|search|html|lite)\.)?(?:google\.[a-z.]+|bing\.com|duckduckgo\.com|duck\.com|yahoo\.[a-z.]+|qwant\.com|brave\.com|yandex\.[a-z.]+|baidu\.com|startpage\.com|ecosia\.org|mojeek\.com|kagi\.com|swisscows\.com|searx\.be|searchencrypt\.com|aol\.com)$/.test(h));
+  }
+  function paramsBlocked(params){for(const [k,v] of params)if(keys.has(k.toLowerCase())&&blockedSearch(v))return true;return false;}
+  function blockedURL(raw,base='https://example.invalid/'){
+    try{const u=new URL(raw,base);if(!/^https?:$/.test(u.protocol))return false;
+      const hash=u.hash.replace(/^#(?:!|\?)?/,'');const hashRoute=/^\/?(?:search|query|results)(?:[/?]|$)/i.test(hash);
+      if(!searchRoute(u)&&!hashRoute)return false;
+      if(paramsBlocked(u.searchParams))return true;
+      const m=u.pathname.match(/\/(?:search|query|results)\/([^/]+)\/?$/i);if(m&&blockedSearch(m[1]))return true;
+      const q=hash.includes('?')?hash.slice(hash.indexOf('?')+1):hash;
+      if(paramsBlocked(new URLSearchParams(q)))return true;
+      const hm=hash.match(/^\/?(?:search|query|results)\/([^/?]+)/i);return !!(hm&&blockedSearch(hm[1]));
+    }catch(_){return false;}
+  }
+  if(typeof module==='object'&&module.exports){module.exports={blockedSearch,blockedURL};return;}
+  if(typeof window==='undefined'||!/^https?:$/.test(location.protocol))return;
+  function stop(){try{window.stop();}catch(_){}if(document.documentElement)document.documentElement.style.setProperty('visibility','hidden','important');try{location.replace('about:blank');}catch(_){}}
+  if(blockedURL(location.href)){stop();return;}
+  function cancel(e){e.preventDefault();e.stopImmediatePropagation();}
+  function link(e){const a=e.target&&e.target.closest&&e.target.closest('a[href],area[href]');if(a&&blockedURL(a.href,location.href))cancel(e);}
+  window.addEventListener('click',link,true);window.addEventListener('auxclick',link,true);
+  window.addEventListener('submit',e=>{try{const f=e.target;if(!f||f.tagName!=='FORM')return;const u=new URL((e.submitter&&e.submitter.getAttribute('formaction'))||f.action||location.href,location.href);if(blockedURL(u.href)){cancel(e);return;}if(searchRoute(u)&&paramsBlocked(new FormData(f)))cancel(e);}catch(_){}},true);
+  let last=location.href;function check(){if(location.href!==last){last=location.href;if(blockedURL(last))stop();}}
+  window.addEventListener('popstate',check,true);window.addEventListener('hashchange',check,true);setInterval(check,150);
+})();
+
+// Unified Blocker v1.0.26: conservative functionality-based proxy detection.
+// Append once after existing code. No hostname, link, or search rules are changed.
+// Only the currently rendered top-level page is evaluated. No remote requests,
+// no storage, no reading entered values, no URL substring blocking.
+;(() => {
+  'use strict';
+  const clean = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const product = /\b(?:web proxy|online proxy|proxy browser|browser proxy|proxy browsing|anonymous (?:web )?brows(?:er|ing)|(?:online|remote|cloud|virtual) browser|browser in (?:the cloud|your browser)|website unblocker|unblock websites)\b/i;
+  const informational = /\b(?:how to|what (?:is|are)|why|tutorial|guide|documentation|docs|reference|api|sdk|example|demo|sample|comparison|compare|reviews?|news|article|blog|research|paper|study|report|explained|pricing|market|voting|statement|settings|configuration|configure|setup|administration|admin|dashboard|developer|testing|test suite|security audit|network management|troubleshoot|faq|help center|support center|privacy policy|terms of service|training)\b/i;
+  const operation = /\b(?:enter|paste|type|input|provide)\s+(?:(?:a|the|your|any|target|destination|website|web|site|full)\s+){0,5}(?:url|web address|website address|website link|link|address|website)\b/i;
+  const claim = /\b(?:browse (?:the (?:web|internet)|websites?|any (?:site|website)) (?:anonymously|via (?:our|a|the) proxy|through (?:our|a|the) proxy|without (?:restrictions|revealing your ip))|(?:surf|browse) anonymously|unblock (?:any |blocked |restricted )?websites?|access (?:blocked|restricted) (?:sites|websites|content)|hide your ip (?:address )?(?:while browsing|when browsing)|(?:open|visit|browse|access) (?:any |the |a )?(?:website|site|url|web address) (?:via|through|using) (?:our|a|the) proxy|(?:browse|open|visit|access) (?:any |the |a )?(?:website|site|url|web address) (?:in|using|through|with) (?:our|a|the) (?:remote|cloud|virtual|online) browser|(?:browse|surf) (?:the (?:web|internet) )?(?:in|using|through|with) (?:our|a|the) (?:remote|cloud|virtual|online) browser)\b/i;
+  const strongAction = /^(?:browse anonymously|surf anonymously|unblock(?: (?:website|site|url))?|(?:open|browse|visit|access|go|surf) (?:via|through|using|with) (?:a |our |the )?proxy|(?:open|browse|visit|access) (?:website |site |url )?(?:in|using|with) (?:a |our |the )?(?:remote|cloud|virtual|online) browser|launch (?:remote|cloud|virtual|online) browser|start (?:proxy browsing|anonymous browsing|remote browsing|cloud browsing))\s*[!→›»]?$/i;
+  const genericAction = /^(?:go|browse|surf|open|visit|start|launch|connect|submit|unblock|proxy)\s*[!→›»]?$/i;
+  // Exact route shapes, not arbitrary strings in the current URL or links.
+  const proxyRoute = /^(?:\/(?:index\.php\/)?(?:proxy|webproxy|web-proxy|browse-proxy|proxy-browser|unblock|anonymous-browse)(?:\/(?:browse|open|go|submit|index\.php))?\/?|\/(?:uv|ultraviolet)\/service\/?|\/(?:glype|phproxy|cgi-proxy|cgiproxy)\/(?:browse|index\.php|nph-proxy\.cgi)\/?|\/(?:remote-browser|cloud-browser|virtual-browser)\/(?:launch|open|start)\/?)$/i;
+  // Pure classification: all required signals must describe the SAME active UI.
+  function qualifies(e) {
+    const title = clean(e.title), heading = clean(e.heading), local = clean(e.local);
+    const intro = clean(e.intro), button = clean(e.button);
+    if (!e.activeURLControl || !e.safeContext || !e.visibleAction) return false;
+    if (informational.test(title) || informational.test(heading)) return false;
+    if (!product.test(title) && !product.test(heading)) return false;
+    if (!operation.test(local)) return false;
+    if (!claim.test(local) && !claim.test(intro)) return false;
+    return strongAction.test(button) || (genericAction.test(button) && e.sameOriginAction === true && proxyRoute.test(String(e.actionPath || '')));
+  }
+  if (typeof module === 'object' && module.exports) { module.exports = {qualifies}; return; }
+  if (typeof window === 'undefined' || window.top !== window.self || !/^https?:$/.test(location.protocol)) return;
+  if (window.__unifiedProxyFunctionality126Active) return;
+  window.__unifiedProxyFunctionality126Active = true;
+  let stopped = false, timer = null, observer = null, interval = null;
+  function visible(el) {
+    if (!el || !el.isConnected || el.closest('[hidden],[inert],[aria-hidden="true"],template,pre,code,article,[role="article"]')) return false;
+    if (!el.getClientRects().length) return false;
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+      const style = getComputedStyle(n);
+      if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse' || Number(style.opacity) === 0) return false;
+    }
+    const r = el.getBoundingClientRect();
+    return r.width > 1 && r.height > 1;
+  }
+  function textOf(el, max = 2500) {
+    if (!el || !visible(el)) return '';
+    return clean(String(el.innerText || '').slice(0, max));
+  }
+  function label(el) {
+    return clean(el.tagName === 'INPUT' ? el.value : (el.innerText || el.getAttribute('aria-label') || ''));
+  }
+  function isURLControl(el) {
+    if (!visible(el) || el.disabled || el.readOnly || el.closest('fieldset[disabled]')) return false;
+    const type = clean(el.type), name = clean(el.name), id = clean(el.id);
+    const hint = clean([el.placeholder, el.getAttribute('aria-label'), ...Array.from(el.labels || [], l => l.innerText)].join(' '));
+    const explicitHint = /\b(?:https?:\/\/|(?:website|target|destination|web|site) (?:url|address|link)|enter (?:a |the |your |any )?url|paste (?:a |the |your |any )?url|url to (?:browse|open|visit|unblock))/.test(hint);
+    return (type === 'url' || (type === 'text' && /^(?:url|website|targeturl|target_url|destinationurl|destination_url|webaddress|web_address|siteurl|site_url|address|u)$/.test(name || id))) && explicitHint;
+  }
+  function block() {
+    stopped = true;
+    if (observer) observer.disconnect();
+    clearInterval(interval);
+    try { window.stop(); } catch (_) {}
+    if (document.documentElement) document.documentElement.style.setProperty('visibility', 'hidden', 'important');
+    try { location.replace('about:blank'); } catch (_) {}
+  }
+  function scan() {
+    if (stopped || !document.body) return;
+    try {
+      const heading = Array.from(document.querySelectorAll('h1,[role="heading"][aria-level="1"]')).find(visible);
+      const title = document.title || '';
+      const headingText = textOf(heading, 350);
+      if ((!product.test(title) && !product.test(headingText)) || informational.test(title) || informational.test(headingText)) return;
+      const introNode = heading && heading.parentElement;
+      const intro = textOf(introNode && introNode !== document.body && introNode !== document.documentElement ? introNode : null, 1300);
+      const fields = document.querySelectorAll('input[type="url"],input[type="text"],input:not([type])');
+      for (const field of Array.from(fields).slice(0, 120)) {
+        if (!isURLControl(field)) continue;
+        const form = field.form || field.closest('form,[role="form"]');
+        // JS-driven interfaces without <form> must still have a local control group.
+        const group = form || field.closest('section,[role="group"],fieldset') || field.parentElement;
+        if (!group || !visible(group) || group.closest('article,[role="article"],pre,code,template,nav,footer,aside')) continue;
+        // Local wording only; never scan arbitrary body text, unrelated URLs or links.
+        const local = textOf(group, 1800) + ' ' + textOf(group.parentElement && group.parentElement !== document.body ? group.parentElement : null, 1300);
+        const actions = form && form.tagName === 'FORM' ? Array.from(form.elements).filter(el => /^(?:button|input)$/i.test(el.tagName)) : Array.from(group.querySelectorAll('button,input[type="submit"],input[type="button"],[role="button"]'));
+        for (const action of actions.slice(0, 30)) {
+          if (action === field || !visible(action) || action.disabled || action.getAttribute('aria-disabled') === 'true' || (action.tagName === 'INPUT' && !/^(?:submit|button|image)$/.test(action.type))) continue;
+          let actionPath = '', sameOriginAction = false;
+          const raw = action.getAttribute('formaction') || (form && form.getAttribute('action'));
+          if (raw && raw.trim() && raw.trim() !== '#') { try { const dest = new URL(raw, location.href); sameOriginAction = dest.origin === location.origin; actionPath = dest.pathname; } catch (_) {} }
+          if (qualifies({title,heading:headingText,local,intro,button:label(action),activeURLControl:true,safeContext:true,visibleAction:true,sameOriginAction,actionPath})) { block(); return; }
+        }
+      }
+    } catch (_) { /* Fail open on unexpected DOM/browser behavior. */ }
+  }
+  function schedule() {
+    if (stopped || timer !== null) return;
+    timer = setTimeout(() => { timer = null; scan(); }, 400);
+  }
+  function start() {
+    if (stopped || !document.documentElement || observer) return;
+    observer = new MutationObserver(schedule);
+    observer.observe(document.documentElement, {subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden','aria-hidden','aria-disabled','disabled','readonly','placeholder','type','action','formaction','aria-label','role','name','id','value','inert']});
+    scan();
+    // Periodic bounded rescan for SPA transitions and late-rendered UI.
+    interval = setInterval(scan, 2000);
+  }
+  if (document.documentElement) start();
+  else document.addEventListener('DOMContentLoaded', start, {once:true});
+  window.addEventListener('pageshow', schedule);
+  window.addEventListener('popstate', schedule);
+  window.addEventListener('hashchange', schedule);
+})();
+
+// Unified Blocker v1.0.27: high-confidence TikTok viewer functionality.
+// Append once. Existing domain/search filters are unchanged. Fail open on ambiguity.
+// Never classify the current URL, its length, query, fragment, or arbitrary links.
+// Only visible top-level UI; no network requests, storage, or entered values.
+;(() => {
+  'use strict';
+  const clean = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const brand = /\btik\s*tok\b/i;
+  const product = /\b(?:viewer|viewing tool|profile lookup|account lookup|repost lookup|follower lookup|following lookup|follower tracker|following tracker|analytics(?: dashboard| tool)?|live tracker|live recorder|video library|story archive|live archive|video downloader)\b/i;
+  const editorial = /\b(?:how to|what (?:is|are)|why|guide|tutorial|documentation|docs|reference|api|sdk|example|demo|sample|comparison|compare|reviews?|news|article|blog|research|paper|study|report|explained|market research|case study|help center|support center|faq|privacy policy|terms of service|training|test(?:ing)?|simulation|mockup|search results|search engine)\b/i;
+  const claim = /\b(?:view|watch|browse|see|explore|look up|track|analy[sz]e|download|find|check)\s+(?:(?:any|public|a|the|your|other|all|an|user(?:'s)?|creator(?:'s)?)\s+){0,4}(?:tik\s*tok\s+)?(?:profiles?|accounts?|reposts?|stories|videos?|live streams?|live broadcasts?|followers?|following(?: lists?)?|likes|favorites|favourites|creator analytics|account analytics|profile analytics|statistics)\b/i;
+  const directInstruction = /\b(?:enter|paste|type|input|provide|search(?: for)?)\s+(?:(?:a|an|the|your|any|public|valid|user(?:'s)?|creator(?:'s)?)\s+){0,4}tik\s*tok\s+(?:user\s*name|handle|profile(?:\s+(?:url|link))?|account(?:\s+(?:url|link))?|video\s+(?:url|link)|story\s+(?:url|link)|live\s+(?:url|link))\b/i;
+  const fieldHint = /\b(?:user\s*name|handle|profile(?:\s+(?:url|link))?|account(?:\s+(?:url|link))?|video\s+(?:url|link)|story\s+(?:url|link)|live\s+(?:url|link))\b/i;
+  const action = /^(?:(?:view|watch|browse|see|explore|find|check|track|look up|analy[sz]e|download|load|get|show|search(?: for)?)\s+(?:tik\s*tok\s+)?(?:profiles?|accounts?|reposts?|stories|videos?|live streams?|live broadcasts?|followers?|following(?: lists?)?|likes|favorites|favourites|(?:creator |account |profile )?analytics|statistics)|(?:start|open)\s+(?:tik\s*tok\s+)?(?:viewer|profile viewer|story viewer|repost viewer|live viewer))\s*[!→›»]?$/i;
+  const genericAction = /^(?:view|watch|search|find|look up|check|analy[sz]e|track|download|load|go|start)\s*[!→›»]?$/i;
+  const destination = /^(?:profile|reposts?|stories|videos?|live(?: streams?)?|followers?|following|likes|favorites|favourites|analytics|statistics)$/i;
+  function identity(s) { return brand.test(s) && product.test(s); }
+  function qualifies(e) {
+    const t=clean(e.title), h=clean(e.heading), local=clean(e.local), intro=clean(e.intro), hint=clean(e.hint), button=clean(e.button);
+    // Both title and main heading must describe a dedicated TikTok tool.
+    if (!identity(t) || !identity(h) || editorial.test(t) || editorial.test(h) || !e.safeContext) return false;
+    if (!claim.test(clean(e.description))) return false;
+    // Metrics-only analytics dashboards are not video viewers. Require actual
+    // viewer signals for analytics-only tools, not just a handle lookup.
+    const visualTool = /\b(?:viewer|viewing tool|video library|video downloader|live recorder|story archive|live archive)\b/i;
+    if (/\banalytics\b/i.test(t+' '+h) && !visualTool.test(t+' '+h)) {
+      return e.viewerArea === true && e.mediaCount >= 2 && e.navKinds >= 3 &&
+        /\b(?:reposts?|stories|videos?|live)\b/i.test(local);
+    }
+    // Active lookup: a TikTok-specific instruction, a labelled input, and a nearby action.
+    if (e.activeField && e.activeAction && fieldHint.test(hint) &&
+        (directInstruction.test(hint) || directInstruction.test(local))) {
+      if (action.test(button)) return true;
+      // Generic buttons only qualify when the input's own hint names TikTok.
+      if (genericAction.test(button) && directInstruction.test(hint)) return true;
+    }
+    // Already-populated viewer: explicit viewer navigation and multiple playable
+    // videos in the same visible viewer area. No single embed is sufficient.
+    return e.viewerArea === true && e.mediaCount >= 2 && e.navKinds >= 3 &&
+      /\b(?:reposts?|stories|videos?|live|followers?|following)\b/i.test(local);
+  }
+  if (typeof module === 'object' && module.exports) { module.exports={qualifies}; return; }
+  if (typeof window === 'undefined' || window.top !== window.self || !/^https?:$/.test(location.protocol)) return;
+  if (window.__unifiedTikTokFunctionality127Active) return;
+  window.__unifiedTikTokFunctionality127Active = true;
+  const excluded = 'article,[role="article"],pre,code,template,aside,footer,blockquote,[hidden],[inert],[aria-hidden="true"]';
+  let stopped=false, observer=null, timer=null, interval=null;
+  function visible(el) {
+    if (!el || !el.isConnected || el.closest(excluded) || !el.getClientRects().length) return false;
+    for (let n=el; n && n.nodeType===1; n=n.parentElement) {
+      const s=getComputedStyle(n);
+      if (s.display==='none' || s.visibility==='hidden' || s.visibility==='collapse' || Number(s.opacity)===0) return false;
+    }
+    const r=el.getBoundingClientRect(); return r.width>1 && r.height>1;
+  }
+  function textOf(el,max=1800) { return el && visible(el) ? clean(String(el.innerText || '').slice(0,max)) : ''; }
+  function descriptions(el) {
+    if(!el || el===document.body || el===document.documentElement)return '';
+    return Array.from(el.querySelectorAll('p,label,[role="note"],[data-description]')).filter(x=>visible(x)&&!x.closest('button,[role="button"]')).slice(0,30).map(x=>textOf(x,350)).join(' ').slice(0,2500);
+  }
+  function buttonLabel(el) { return clean(el.tagName==='INPUT' ? el.getAttribute('value') : (el.innerText || el.getAttribute('aria-label') || '')); }
+  function enabled(el) { return visible(el) && !el.disabled && !el.readOnly && el.getAttribute('aria-disabled')!=='true' && !el.closest('fieldset[disabled]'); }
+  function hintOf(el) { return clean([el.placeholder,el.getAttribute('aria-label'),...Array.from(el.labels || [],l=>textOf(l,300))].join(' ')); }
+  function stop() {
+    stopped=true; if(observer)observer.disconnect(); clearInterval(interval); clearTimeout(timer);
+    try { window.stop(); } catch (_) {}
+    if(document.documentElement)document.documentElement.style.setProperty('visibility','hidden','important');
+    try { location.replace('about:blank'); } catch (_) {}
+  }
+  function scan() {
+    if(stopped || !document.body) return;
+    try {
+      const title=document.title || '';
+      if(!identity(title) || editorial.test(title)) return;
+      const headings=Array.from(document.querySelectorAll('h1,[role="heading"][aria-level="1"]')).filter(visible);
+      // Ambiguous multiple top-level headings are deliberately left alone.
+      if(headings.length!==1) return;
+      const head=headings[0], heading=textOf(head,300);
+      if(!identity(heading) || editorial.test(heading)) return;
+      const main=head.closest('main,[role="main"]') || document.body;
+      const introNode=head.parentElement;
+      const intro=introNode!==main && introNode!==document.body ? textOf(introNode,1400) : '';
+      const base={title,heading,intro,safeContext:true};
+      const introDescription=introNode!==main ? descriptions(introNode) : '';
+      for(const field of Array.from(main.querySelectorAll('input[type="url"],input[type="text"],input[type="search"],input:not([type])')).slice(0,120)) {
+        if(!enabled(field) || field.closest('nav,header,[role="search"]')) continue;
+        const hint=hintOf(field); if(!fieldHint.test(hint))continue;
+        const group=field.form || field.closest('form,[role="form"],fieldset,[role="group"],section') || field.parentElement;
+        if(!group || group===main || group===document.body || !main.contains(group) || !visible(group))continue;
+        const local=textOf(group,1800)+' '+hint;
+        for(const b of Array.from(group.querySelectorAll('button,input[type="submit"],input[type="button"],[role="button"]')).slice(0,30)) {
+          if(!enabled(b))continue;
+          if(qualifies({...base,local,description:descriptions(group)+' '+introDescription,hint,button:buttonLabel(b),activeField:true,activeAction:true})) {stop();return;}
+        }
+      }
+      // Populated grids: restrict to dedicated sections, not a whole page.
+      for(const area of Array.from(main.querySelectorAll('section,[role="region"],[role="tabpanel"]')).slice(0,80)) {
+        if(!visible(area) || area.closest('nav,header'))continue;
+        const local=textOf(area,2200);
+        const tabs=new Set();
+        for(const el of Array.from(area.querySelectorAll('button,[role="tab"],a[href]')).slice(0,100)) {
+          if(!enabled(el))continue; const s=clean(el.innerText || el.getAttribute('aria-label'));
+          if(destination.test(s)) tabs.add(s);
+        }
+        if(tabs.size<3) continue;
+        // Count distinct visible native video players or true TikTok player frames.
+        const players=new Set();
+        for(const el of Array.from(area.querySelectorAll('video,iframe[src]')).slice(0,60)) {
+          if(!visible(el))continue;
+          if(el.tagName==='VIDEO') {
+            const src=el.currentSrc || el.getAttribute('src') || (el.querySelector('source[src]') || {}).src;
+            if(src && (el.controls || el.readyState>=1)) {try{players.add(new URL(src,location.href).href);}catch(_){}}
+          } else {
+            try {const u=new URL(el.getAttribute('src'),location.href); if((u.hostname==='tiktok.com'||u.hostname.endsWith('.tiktok.com')) && /^\/(?:embed\/(?:v2\/)?|player\/v1\/)\d+\/?$/.test(u.pathname))players.add(u.origin+u.pathname);}catch(_){}
+          }
+        }
+        if(qualifies({...base,local,description:descriptions(area)+' '+introDescription,viewerArea:true,navKinds:tabs.size,mediaCount:players.size})) {stop();return;}
+      }
+    } catch(_) { /* Fail open. */ }
+  }
+  function schedule(){if(stopped||timer!==null)return;timer=setTimeout(()=>{timer=null;scan();},450);}
+  function start(){if(stopped||observer||!document.documentElement)return;observer=new MutationObserver(schedule);observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden','inert','aria-hidden','aria-disabled','disabled','readonly','placeholder','aria-label','type','role','src','controls']});scan();if(!stopped)interval=setInterval(scan,2500);}
+  if(document.documentElement)start();else document.addEventListener('DOMContentLoaded',start,{once:true});
+  window.addEventListener('pageshow',schedule);window.addEventListener('popstate',schedule);window.addEventListener('hashchange',schedule);
+})();
