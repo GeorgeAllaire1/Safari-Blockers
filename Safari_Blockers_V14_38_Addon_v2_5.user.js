@@ -8583,3 +8583,294 @@ check();document.addEventListener('DOMContentLoaded',check,{once:true});window.a
   if(document.documentElement)start();else document.addEventListener('DOMContentLoaded',start,{once:true});
   window.addEventListener('pageshow',schedule);window.addEventListener('popstate',schedule);window.addEventListener('hashchange',schedule);
 })();
+
+// Safari add-on — post-2:12 AM requested blocks only
+// Paste this AFTER your bigger existing JavaScript profile.
+// Standalone, append-only add-on.
+;(() => {
+  'use strict';
+  if (window.top !== window.self) return;
+
+  const BLOCKED_DOMAINS = [
+    'browserfabric.com',
+    'kasm.com',
+    'kasmweb.com',
+    'proxyorb.com',
+    'bypassable.com',
+    'hidester.org',
+    'proxysite.pro',
+    'proxymefree.com',
+    'proxyarab.com',
+    'kazavpn.com',
+    'shadowly.app',
+    'duckduckgo.com'
+  ];
+
+  const GENERIC_SEARCH_ALIASES = [
+    'browserfabric', 'browser fabric', 'browser-fabric',
+    'kasm', 'kasm workspace', 'kasm workspaces', 'kasmworkspace', 'kasmworkspaces', 'kasm web', 'kasmweb',
+    'proxyorb', 'proxy orb',
+    'bypassable', 'bypassable.com',
+    'hidester', 'hidester.org',
+    'proxysite.pro', 'proxysite pro',
+    'proxymefree', 'proxy me free', 'proxymefree.com',
+    'proxyarab', 'proxy arab', 'proxy.proxyarab.com',
+    'kazavpn', 'kaza vpn', 'kazavpn.com',
+    'shadowly', 'shadowly app', 'shadowly.app',
+    'duckduckgo', 'duck duck go'
+  ];
+
+  const YOUTUBE_CHANNEL_ALIASES = [
+    'ericadancefyp',
+    'erica dancefyp',
+    'erica dance fyp'
+  ];
+
+  function normalizeAscii(text) {
+    return String(text || '')
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 65248))
+      .toLowerCase()
+      .replace(/[\u2010-\u2015]/g, '-')
+      .replace(/[\u2018\u2019\u201B\u2032]/g, "'")
+      .replace(/[\u201C\u201D\u201F\u2033]/g, '"');
+  }
+
+  function leetFold(text) {
+    return text
+      .replace(/[4@]/g, 'a')
+      .replace(/[3]/g, 'e')
+      .replace(/[1!|]/g, 'i')
+      .replace(/[0]/g, 'o')
+      .replace(/[5$]/g, 's')
+      .replace(/[7+]/g, 't')
+      .replace(/[2]/g, 'z');
+  }
+
+  function normalizeLoose(text) {
+    return leetFold(normalizeAscii(text))
+      .replace(/[_+.]+/g, ' ')
+      .replace(/[^a-z0-9\s-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function normalizeJoined(text) {
+    return normalizeLoose(text)
+      .replace(/\s+/g, '')
+      .replace(/(.)\1{2,}/g, '$1$1');
+  }
+
+  function hostMatches(host, domain) {
+    return host === domain || host.endsWith('.' + domain);
+  }
+
+  function pageBlock(reason) {
+    try { document.documentElement.innerHTML = ''; } catch (_) {}
+    try {
+      document.open();
+      document.write(
+        '<!doctype html><html><head><meta charset="utf-8"><title>Blocked</title>' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
+        '<body style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif;margin:32px;line-height:1.45;">' +
+        '<h2>Blocked</h2><p>This page was blocked by your Safari add-on.</p>' +
+        '<p><strong>Reason:</strong> ' + String(reason).replace(/[<>&]/g, '') + '</p>' +
+        '</body></html>'
+      );
+      document.close();
+    } catch (_) {
+      try { location.replace('about:blank'); } catch (__) {}
+    }
+    throw new Error('Blocked: ' + reason);
+  }
+
+  function isBlockedDomain(host) {
+    return BLOCKED_DOMAINS.some(d => hostMatches(host, d));
+  }
+
+  function includesAlias(text, aliases) {
+    const loose = normalizeLoose(text);
+    const joined = normalizeJoined(text);
+    return aliases.some(alias => {
+      const aLoose = normalizeLoose(alias);
+      const aJoined = normalizeJoined(alias);
+      return loose.includes(aLoose) || joined.includes(aJoined);
+    });
+  }
+
+  function isDanaTaranova(text) {
+    const s = normalizeJoined(text);
+    return (
+      /d[ae]n[ae]t[ae]r[ae]n[ao]v[ae]/.test(s) ||
+      /t[ae]r[ae]n[ao]v[ae]d[ae]n[ae]/.test(s) ||
+      /d[ae]n[ae]t[ae]r[ao]n[ao]v[ae]/.test(s) ||
+      /t[ae]r[ao]n[ao]v[ae]d[ae]n[ae]/.test(s)
+    );
+  }
+
+  function isTrinityMason(text) {
+    const s = normalizeJoined(text);
+    return (
+      /tr[iy]n[iy]t[yi]m[ae]s[ao]n/.test(s) ||
+      /m[ae]s[ao]ntr[iy]n[iy]t[yi]/.test(s) ||
+      /tr[iy]nn?[iy]t[yi]m[ae]s[ao]n/.test(s)
+    );
+  }
+
+  function isSarahRoy(text) {
+    const s = normalizeJoined(text);
+    return (
+      /s[ae]r[ae]h?r(?:oy|yo|roi)/.test(s) ||
+      /r(?:oy|yo|roi)s[ae]r[ae]h?/.test(s) ||
+      /sarahroy/.test(s) ||
+      /sararoy/.test(s) ||
+      /sarahryo/.test(s)
+    );
+  }
+
+  function isFemgirlVariant(text) {
+    const s = normalizeJoined(text);
+    if (/(?:^|[^a-z])fem(?:me)?girl(?:s)?(?:[^a-z]|$)/.test(' ' + normalizeLoose(text) + ' ')) return true;
+    return (
+      /femgirl/.test(s) ||
+      /femgirls/.test(s) ||
+      /femmegirl/.test(s) ||
+      /femgurl/.test(s) ||
+      /femgril/.test(s) ||
+      /fmegirl/.test(s) ||
+      /femgirlhoe?/.test(s) ||
+      /femgirlpup(?:py)?/.test(s) ||
+      /femgurlhoe?/.test(s) ||
+      /femgurlpup(?:py)?/.test(s)
+    );
+  }
+
+  function isGenericBlockedSearch(text) {
+    if (!text) return false;
+    return (
+      includesAlias(text, GENERIC_SEARCH_ALIASES) ||
+      isDanaTaranova(text) ||
+      isTrinityMason(text) ||
+      isFemgirlVariant(text)
+    );
+  }
+
+  function isBlockedYouTubeSearch(text) {
+    if (!text) return false;
+    return (
+      isGenericBlockedSearch(text) ||
+      isSarahRoy(text) ||
+      includesAlias(text, YOUTUBE_CHANNEL_ALIASES)
+    );
+  }
+
+  function currentSearchQuery(url) {
+    const host = url.hostname.toLowerCase().replace(/\.+$/, '');
+    const path = url.pathname || '/';
+    const p = url.searchParams;
+
+    if (hostMatches(host, 'youtube.com') || hostMatches(host, 'm.youtube.com')) {
+      if (/^\/results(?:\/|$)/i.test(path)) return p.get('search_query') || '';
+      return '';
+    }
+    if (hostMatches(host, 'google.com') || /(^|\.)google\.[a-z.]+$/.test(host)) {
+      if (/^\/search(?:\/|$)/i.test(path)) return p.get('q') || '';
+      return '';
+    }
+    if (hostMatches(host, 'bing.com')) {
+      if (/^\/search(?:\/|$)/i.test(path)) return p.get('q') || '';
+      return '';
+    }
+    if (hostMatches(host, 'search.yahoo.com') || hostMatches(host, 'yahoo.com')) {
+      if (/^\/search(?:\/|$)/i.test(path) || /^\/s(?:\/|$)/i.test(path)) return p.get('p') || p.get('q') || '';
+      return '';
+    }
+    if (hostMatches(host, 'brave.com')) {
+      if (/^\/search(?:\/|$)/i.test(path)) return p.get('q') || '';
+      return '';
+    }
+    return '';
+  }
+
+  function checkURL(rawURL) {
+    let url;
+    try { url = new URL(rawURL, location.href); } catch (_) { return; }
+    if (!/^https?:$/i.test(url.protocol)) return;
+
+    const host = url.hostname.toLowerCase().replace(/\.+$/, '');
+    if (isBlockedDomain(host)) {
+      pageBlock('blocked domain');
+      return;
+    }
+
+    if (hostMatches(host, 'youtube.com') || hostMatches(host, 'm.youtube.com')) {
+      const query = currentSearchQuery(url);
+      if (isBlockedYouTubeSearch(query)) {
+        pageBlock('blocked YouTube search');
+        return;
+      }
+      const joinedPath = normalizeJoined(url.pathname + ' ' + url.search);
+      if (joinedPath.includes('ericadancefyp')) {
+        pageBlock('blocked YouTube channel');
+        return;
+      }
+      return;
+    }
+
+    const query = currentSearchQuery(url);
+    if (isGenericBlockedSearch(query)) {
+      pageBlock('blocked search');
+      return;
+    }
+  }
+
+  checkURL(location.href);
+
+  const pushState = history.pushState;
+  const replaceState = history.replaceState;
+
+  history.pushState = function (...args) {
+    const out = pushState.apply(this, args);
+    try { checkURL(location.href); } catch (_) {}
+    return out;
+  };
+  history.replaceState = function (...args) {
+    const out = replaceState.apply(this, args);
+    try { checkURL(location.href); } catch (_) {}
+    return out;
+  };
+
+  window.addEventListener('popstate', () => {
+    try { checkURL(location.href); } catch (_) {}
+  }, true);
+  window.addEventListener('hashchange', () => {
+    try { checkURL(location.href); } catch (_) {}
+  }, true);
+
+  // Late check for SPA search transitions and direct YouTube channel pages.
+  let lastHref = location.href;
+  const observer = new MutationObserver(() => {
+    if (location.href !== lastHref) {
+      lastHref = location.href;
+      try { checkURL(location.href); } catch (_) {}
+    }
+    try {
+      const host = location.hostname.toLowerCase().replace(/\.+$/, '');
+      if (hostMatches(host, 'youtube.com') || hostMatches(host, 'm.youtube.com')) {
+        const bodyText = normalizeJoined(document.body && document.body.innerText || '');
+        if (bodyText.includes('ericadancefyp')) {
+          const title = normalizeJoined(document.title || '');
+          const path = normalizeJoined(location.pathname || '');
+          if (title.includes('ericadancefyp') || path.includes('ericadancefyp')) {
+            pageBlock('blocked YouTube channel');
+          }
+        }
+      }
+    } catch (_) {}
+  });
+
+  try {
+    observer.observe(document.documentElement || document, { subtree: true, childList: true });
+  } catch (_) {}
+})();
