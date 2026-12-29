@@ -9055,3 +9055,183 @@ local.ViewerDomains = {"hosts":["012proxy.ga","012proxy.ml","0www.au.imaeatyourf
 
 })();
 // ===== END VIEWER & SEARCH BLOCKER v1.1.0 ADD-ON =====
+
+
+/* ===== ADD-ON: TARGETED SEARCH BLOCKER ===== */
+(function () {
+    'use strict';
+
+    const GUARD = '__targetedSearchBlockerV1';
+    if (globalThis[GUARD]) return;
+    globalThis[GUARD] = true;
+
+    function normalize(value) {
+        return String(value || '')
+            .normalize('NFKD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[\u200B-\u200D\uFEFF]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function collapse(value) {
+        return value.replace(/([a-z])\1+/g, '$1');
+    }
+
+    function blockedQuery(value) {
+        const normal = normalize(value);
+
+        // Exact standalone YTPO instance only.
+        if (/\bytpo\b/.test(normal)) return true;
+
+        const q = collapse(normal);
+
+        // Sarah Roy and abbreviated/spelling variants.
+        if (/\b(?:sarah|sara|saira)\s*(?:roy|roi|roye|r)\b/.test(q))
+            return true;
+
+        // Dancando / Dançando variants.
+        if (/\bdancando\b/.test(q))
+            return true;
+
+        // Menina and plural variants.
+        if (/\bmeninas?\b/.test(q))
+            return true;
+
+        // Kinsley P and spelling variants.
+        if (/\b(?:kinsley|kinsle|kinsly|kinzley|kinzle|kinsleigh)\s*p\b/.test(q))
+            return true;
+
+        // Individually separated spellings.
+        if (/\bs\s*a\s*r\s*a\s*h?\s*r\s*o\s*y\b/.test(q))
+            return true;
+
+        if (/\bd\s*a\s*n\s*c\s*a\s*n\s*d\s*o\b/.test(q))
+            return true;
+
+        if (/\bm\s*e\s*n\s*i\s*n\s*a\b/.test(q))
+            return true;
+
+        if (/\bk\s*i\s*n\s*s\s*l\s*e\s*y\s*p\b/.test(q))
+            return true;
+
+        return false;
+    }
+
+    function hostIs(host, domain) {
+        return host === domain ||
+               host.endsWith('.' + domain);
+    }
+
+    function inspectURL(value) {
+        let u;
+        try {
+            u = new URL(value);
+        } catch (_) {
+            return false;
+        }
+
+        if (!/^https?:$/.test(u.protocol))
+            return false;
+
+        const h = u.hostname.toLowerCase();
+        const p = u.pathname.toLowerCase();
+
+        let keys = [];
+
+        // Google and regional Google search.
+        if (/^(?:(?:www|images|m)\.)?google\.(?:com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/.test(h)) {
+            if (['/', '/search', '/images',
+                 '/webhp', '/imghp'].includes(p))
+                keys = ['q'];
+        }
+
+        // YouTube searches and direct named channels.
+        else if (hostIs(h, 'youtube.com')) {
+            if (p === '/results')
+                keys = ['search_query'];
+
+            if (/^\/(?:@|channel\/|c\/|user\/)/i.test(p)) {
+                try {
+                    const name = decodeURIComponent(
+                        p.replace(/^\/(?:@|channel\/|c\/|user\/)/i, '')
+                         .split('/')[0]
+                    );
+                    if (blockedQuery(name)) return true;
+                } catch (_) {}
+            }
+        }
+
+        // Alternative search engines.
+        else if (hostIs(h, 'bing.com')) {
+            keys = ['q'];
+        }
+        else if (hostIs(h, 'duckduckgo.com')) {
+            keys = ['q'];
+        }
+        else if (h === 'search.brave.com') {
+            keys = ['q'];
+        }
+        else if (hostIs(h, 'search.yahoo.com')) {
+            keys = ['p'];
+        }
+        else if (hostIs(h, 'ecosia.org') ||
+                 hostIs(h, 'startpage.com') ||
+                 hostIs(h, 'qwant.com') ||
+                 hostIs(h, 'mojeek.com') ||
+                 hostIs(h, 'kagi.com')) {
+            keys = ['q', 'query'];
+        }
+        else if (hostIs(h, 'yandex.com') ||
+                 hostIs(h, 'yandex.ru')) {
+            keys = ['text'];
+        }
+        else if (hostIs(h, 'baidu.com')) {
+            keys = ['wd', 'word'];
+        }
+        else if (hostIs(h, 'tiktok.com')) {
+            if (p === '/search' || p.startsWith('/search/'))
+                keys = ['q'];
+        }
+
+        return keys.some(key =>
+            u.searchParams.getAll(key).some(blockedQuery)
+        );
+    }
+
+    let lastURL = '';
+
+    function check() {
+        const current = location.href;
+
+        if (current === lastURL) return;
+        lastURL = current;
+
+        if (!inspectURL(current)) return;
+
+        if (document.documentElement) {
+            document.documentElement.style.setProperty(
+                'visibility', 'hidden', 'important'
+            );
+        }
+
+        try {
+            location.replace('about:blank');
+        } catch (_) {
+            location.href = 'about:blank';
+        }
+    }
+
+    check();
+
+    window.addEventListener('popstate', check);
+    window.addEventListener('hashchange', check);
+    document.addEventListener('DOMContentLoaded', check);
+
+    // Detect dynamic navigation without full page reloads.
+    setInterval(check, 200);
+
+})();
+/* ===== END TARGETED SEARCH BLOCKER ===== */
